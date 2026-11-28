@@ -536,6 +536,15 @@ const StyledTableBody = styled.tbody`
    tr {
     line-height: 2.5;
     border: none;
+
+    &.grid-virtual-spacer {
+      line-height: 0;
+
+      td {
+        line-height: 0;
+        font-size: 0;
+      }
+    }
     
     &:nth-of-type(4n) {
       background-color: hsl(from var(--_background) h s calc(l + var(--_offset)));

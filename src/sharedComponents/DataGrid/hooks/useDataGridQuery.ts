@@ -56,8 +56,8 @@ const useDataGridQuery = <TData,>({
         setRows(page.items)
         setEndCursor(page.endCursor)
         setHasNextPage(page.hasNextPage)
-        setTotalCount(page.totalCount)
-        setFilteredCount(page.filteredCount ?? page.totalCount)
+        setTotalCount(page.totalCount ?? page.items.length)
+        setFilteredCount(page.filteredCount ?? page.totalCount ?? page.items.length)
         setHasLoadedInitialPage(true)
       } catch (caughtError) {
         if (isCancelled) {
@@ -97,8 +97,9 @@ const useDataGridQuery = <TData,>({
       setRows((prev) => [...prev, ...page.items])
       setEndCursor(page.endCursor)
       setHasNextPage(page.hasNextPage)
-      setTotalCount(page.totalCount)
-      setFilteredCount(page.filteredCount ?? page.totalCount)
+      if (page.totalCount !== undefined) setTotalCount(page.totalCount)
+      if (page.filteredCount !== undefined) setFilteredCount(page.filteredCount)
+      else if (page.totalCount !== undefined) setFilteredCount(page.totalCount)
     } catch (caughtError) {
       setError(caughtError instanceof Error ? caughtError.message : "Failed to load more rows")
     } finally {

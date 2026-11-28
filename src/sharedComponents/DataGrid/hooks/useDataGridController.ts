@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import type { DataGridSortDirection, UseDataGridProps } from "../dataGrid.types"
 import useDataGridFilters from "./useDataGridFilters"
 import useDataGridQuery from "./useDataGridQuery"
+import { matchesDataGridFilter } from "../filterMatching"
 
 const SEARCH_DEBOUNCE_MS = 250
 
@@ -16,7 +17,7 @@ const useDataGridController = <TData extends Record<string, unknown>,>({
   const [sort, setSort] = useState<{ field: string; direction: DataGridSortDirection } | null>(null)
   const loadMoreRef = useRef<HTMLDivElement | null>(null)
 
-  const { filters, setFieldFilters, removeFilter, activeFilterCount } = useDataGridFilters()
+  const { filters, setFieldFilter, removeFilter, activeFilterCount } = useDataGridFilters()
   const { rows, totalCount, filteredCount, loading, error, hasNextPage, hasLoadedInitialPage, loadNextPage } = useDataGridQuery<TData>({
     initialData,
     pageSize,
@@ -61,21 +62,14 @@ const useDataGridController = <TData extends Record<string, unknown>,>({
     if (fetchPage) return rows
 
     const normalizedSearch = debouncedSearchValue.toLowerCase()
-    const selectedValuesByField = new Map<string, Set<string>>()
-    filters.forEach(({ field, value }) => {
-      const selectedValues = selectedValuesByField.get(field) ?? new Set<string>()
-      selectedValues.add(value)
-      selectedValuesByField.set(field, selectedValues)
-    })
-
     return rows.filter((row) => {
       const matchesSearch = !normalizedSearch || Object.values(row).some((value) =>
         String(value).toLowerCase().includes(normalizedSearch)
       )
       if (!matchesSearch) return false
 
-      return [...selectedValuesByField].every(([field, selectedValues]) =>
-        selectedValues.has(String(row[field] ?? ""))
+      return filters.every((filter) =>
+        matchesDataGridFilter(filter, String(row[filter.field] ?? ""))
       )
     })
   }, [debouncedSearchValue, fetchPage, filters, rows])
@@ -124,7 +118,7 @@ const useDataGridController = <TData extends Record<string, unknown>,>({
     hasNextPage,
     loadMoreRef,
     filters,
-    setFieldFilters,
+    setFieldFilter,
     removeFilter,
     activeFilterCount,
     availableFilterFields,

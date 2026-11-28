@@ -6,7 +6,7 @@ import { StyledFilterFacet } from "./filterFacet.styles"
 import type { FilterFacetProps } from "./filterFacet.types"
 import useFilterFacet from "./useFilterFacet"
 
-const FilterFacet = ({ name, filters, setFieldFilters, search, prefetchFacetOptions, fetchFacetOptions }: FilterFacetProps) => {
+const FilterFacet = ({ name, filters, setFieldFilter, search, prefetchFacetOptions, fetchFacetOptions }: FilterFacetProps) => {
   const {
     options,
     searchValue,
@@ -21,7 +21,7 @@ const FilterFacet = ({ name, filters, setFieldFilters, search, prefetchFacetOpti
     loadMoreSentinelRef,
     clearAllFilters,
     hasSelectedOptions,
-  } = useFilterFacet({ name, filters, setFieldFilters, search, prefetchFacetOptions, fetchFacetOptions })
+  } = useFilterFacet({ name, filters, setFieldFilter, search, prefetchFacetOptions, fetchFacetOptions })
   const displayName = capitalizeWord(name)
   return (
     <StyledFilterFacet>

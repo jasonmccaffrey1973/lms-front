@@ -1,3 +1,5 @@
+import { useCallback, useRef } from "react"
+import { useVirtualizer } from "@tanstack/react-virtual"
 import { StyledDataGrid, StyledTableBody } from "./dataGrid.styles"
 import type { DataGridProps } from "./dataGrid.types"
 import useDataGrid from "./useDataGrid"
@@ -64,6 +66,26 @@ const DataGrid = <TData extends Record<string, unknown>,>({
     footerActions,
   })
 
+  const gridBodyRef = useRef<HTMLDivElement | null>(null)
+  const rowIdAt = useCallback((index: number) => {
+    const row = rows[index]
+    const candidate = row?.[resolvedRowIdKey]
+    return typeof candidate === "string" ? candidate : `${resolvedRowIdKey}-${index}`
+  }, [resolvedRowIdKey, rows])
+  // TanStack Virtual exposes an imperative instance that React Compiler intentionally does not memoize.
+  // eslint-disable-next-line react-hooks/incompatible-library
+  const rowVirtualizer = useVirtualizer({
+    count: rows.length,
+    getScrollElement: () => gridBodyRef.current,
+    estimateSize: () => 56,
+    getItemKey: rowIdAt,
+    overscan: 8,
+  })
+  const virtualRows = rowVirtualizer.getVirtualItems()
+  const firstVirtualRow = virtualRows[0]
+  const lastVirtualRow = virtualRows[virtualRows.length - 1]
+  const tableColumnCount = resolvedColumns.length + (resolvedSelectionMode !== "none" ? 1 : 0)
+
   return (
     <StyledDataGrid>
       
@@ -77,11 +99,11 @@ const DataGrid = <TData extends Record<string, unknown>,>({
           newRecord={newRecord}
         />
       </div>
-      <div className="grid-body">
+      <div className="grid-body" ref={gridBodyRef}>
         {error ? <p className="grid-state">{error}</p> : null}
         {!error && rows.length === 0 && !loading ? <p className="grid-state">{emptyMessage}</p> : null}
         {rows.length > 0 ? (
-          <table>
+          <table aria-rowcount={totalCount + 1}>
             <thead>
               <tr>
                 {resolvedSelectionMode !== "none" ? (
@@ -120,19 +142,31 @@ const DataGrid = <TData extends Record<string, unknown>,>({
               </tr>
             </thead>
             <StyledTableBody>
-              {rows.map((row, index) => {
-                const rowIdCandidate = row[resolvedRowIdKey]
-                const fallbackId = `${resolvedRowIdKey}-${index}`
-                const rowId = typeof rowIdCandidate === "string" ? rowIdCandidate : fallbackId
+              {firstVirtualRow && firstVirtualRow.start > 0 ? (
+                <tr className="grid-virtual-spacer" aria-hidden="true" role="presentation">
+                  <td colSpan={tableColumnCount} style={{ blockSize: firstVirtualRow.start, padding: 0, border: 0 }} />
+                </tr>
+              ) : null}
+              {virtualRows.map((virtualRow) => {
+                const index = virtualRow.index
+                const row = rows[index]
+                const rowId = rowIdAt(index)
 
                 return (
-                  <tr key={rowId} onClick={() => toggleRowSelection(rowId)} aria-selected={selectedRowIds.includes(rowId)}>
+                  <tr
+                    key={rowId}
+                    data-index={index}
+                    ref={rowVirtualizer.measureElement}
+                    aria-rowindex={index + 2}
+                    onClick={() => toggleRowSelection(rowId)}
+                    aria-selected={selectedRowIds.has(rowId)}
+                  >
                     {resolvedSelectionMode !== "none" ? (
                       <td className="selection-cell">
                         <input
                           type="checkbox"
                           aria-label={`Select row ${index + 1}`}
-                          checked={selectedRowIds.includes(rowId)}
+                          checked={selectedRowIds.has(rowId)}
                           onChange={() => toggleRowSelection(rowId)}
                         />
                       </td>
@@ -145,6 +179,11 @@ const DataGrid = <TData extends Record<string, unknown>,>({
                   </tr>
                 )
               })}
+              {lastVirtualRow && lastVirtualRow.end < rowVirtualizer.getTotalSize() ? (
+                <tr className="grid-virtual-spacer" aria-hidden="true" role="presentation">
+                  <td colSpan={tableColumnCount} style={{ blockSize: rowVirtualizer.getTotalSize() - lastVirtualRow.end, padding: 0, border: 0 }} />
+                </tr>
+              ) : null}
             </StyledTableBody>
           </table>
         ) : null}

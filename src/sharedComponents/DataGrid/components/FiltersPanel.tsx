@@ -5,13 +5,13 @@ import FilterFacet from "./FilterFacet/FilterFacet"
 type FiltersPanelProps = {
   fields: string[]
   filters: DataGridFilter[]
-  setFieldFilters: (field: string, values: string[]) => void
+  setFieldFilter: (field: string, selection: Omit<DataGridFilter, "field"> | null) => void
   search: string
   prefetchFacetOptions: boolean
   fetchFacetOptions?: DataGridFetchFacetOptions
 }
 
-const FiltersPanel = ({ fields, filters, setFieldFilters, search, prefetchFacetOptions, fetchFacetOptions }: FiltersPanelProps) => {
+const FiltersPanel = ({ fields, filters, setFieldFilter, search, prefetchFacetOptions, fetchFacetOptions }: FiltersPanelProps) => {
 
   return (
     <section className="datagrid-filters-panel" aria-label="Data filters">
@@ -23,7 +23,7 @@ const FiltersPanel = ({ fields, filters, setFieldFilters, search, prefetchFacetO
               key={field}
               name={field}
               filters={filters}
-              setFieldFilters={setFieldFilters}
+              setFieldFilter={setFieldFilter}
               search={search}
               prefetchFacetOptions={prefetchFacetOptions}
               fetchFacetOptions={fetchFacetOptions}

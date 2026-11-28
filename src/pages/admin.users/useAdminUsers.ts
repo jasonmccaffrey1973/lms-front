@@ -1,8 +1,9 @@
 import { useApolloClient } from "@apollo/client/react"
-import { useCallback, useMemo } from "react"
-import type { DataGridColumn, DataGridFetchFacetOptions, DataGridFetchPage, DataGridFooterAction, DataGridSort } from "../../sharedComponents/DataGrid/dataGrid.types"
+import { useCallback, useMemo, useRef } from "react"
+import type { DataGridColumn, DataGridFacetOptionsPage, DataGridFetchFacetOptions, DataGridFetchPage, DataGridFilter, DataGridFooterAction, DataGridSort } from "../../sharedComponents/DataGrid/dataGrid.types"
 import { DATA_GRID_FACETS_QUERY } from "../../sharedComponents/DataGrid/dataQueries/dataGridFacets.query"
 import {
+  USERS_CONNECTION_QUERY,
   USERS_WITH_META_CONNECTION_QUERY,
   type SortDirection,
   type UserDataGridRow,
@@ -32,6 +33,17 @@ const mapSort = (sort: DataGridSort | null) => {
 
 const useAdminUsers = () => {
   const apolloClient = useApolloClient()
+  const pendingFacetRequests = useRef<Array<{
+    field: string
+    search: string
+    filters: DataGridFilter[]
+    facetSearch: string
+    limit: number
+    offset: number
+    resolve: (page: DataGridFacetOptionsPage) => void
+    reject: (error: Error) => void
+  }>>([])
+  const facetBatchTimer = useRef<number | null>(null)
 
   const fetchPage = useCallback<DataGridFetchPage<UserDataGridRow>>(
     async ({ after, first, search, filters, sort }) => {
@@ -39,9 +51,26 @@ const useAdminUsers = () => {
         first,
         after: after ?? undefined,
         search: search || undefined,
-        filters: filters.length > 0 ? filters : undefined,
+        selections: filters.length > 0 ? filters : undefined,
         sort: mapSort(sort),
       }
+
+      if (after) {
+        const response = await apolloClient.query({
+          query: USERS_CONNECTION_QUERY,
+          variables,
+          fetchPolicy: "network-only",
+        })
+        const usersConnection = response.data?.users
+        if (!usersConnection) throw new Error("Users query returned no data.")
+
+        return {
+          items: usersConnection.edges.map((edge) => edge.node),
+          endCursor: usersConnection.pageInfo.endCursor,
+          hasNextPage: usersConnection.pageInfo.hasNextPage,
+        }
+      }
+
       const response = await apolloClient.query({
         query: USERS_WITH_META_CONNECTION_QUERY,
         variables,
@@ -67,32 +96,69 @@ const useAdminUsers = () => {
   )
 
   const fetchFacetOptions = useCallback<DataGridFetchFacetOptions>(
-    async ({ field, search, filters, facetSearch, limit, offset }) => {
-      const response = await apolloClient.query({
-        query: DATA_GRID_FACETS_QUERY,
-        variables: {
-          fields: [field],
-          search: search || undefined,
-          filters: filters.length > 0 ? filters : undefined,
-          facetSearch: facetSearch || undefined,
-          limit,
-          offset,
-          resource: "users",
-        },
-        fetchPolicy: "network-only",
+    ({ field, search, filters, facetSearch, limit, offset }) => new Promise((resolve, reject) => {
+      pendingFacetRequests.current.push({
+        field,
+        search,
+        filters,
+        facetSearch,
+        limit,
+        offset,
+        resolve,
+        reject: (error) => reject(error),
       })
 
-      const facet = response.data?.dataGridFacets.find((item) => item.field === field)
-      if (!facet) {
-        throw new Error(`No facet data returned for ${field}.`)
-      }
+      if (facetBatchTimer.current !== null) return
+      facetBatchTimer.current = window.setTimeout(() => {
+        facetBatchTimer.current = null
+        const requests = pendingFacetRequests.current.splice(0)
+        const groups = new Map<string, typeof requests>()
 
-      return {
-        options: facet.options,
-        totalCount: facet.totalCount,
-        hasMore: facet.hasMore,
-      }
-    },
+        requests.forEach((request) => {
+          const key = JSON.stringify([
+            request.search,
+            request.filters,
+            request.facetSearch,
+            request.limit,
+            request.offset,
+          ])
+          groups.set(key, [...(groups.get(key) ?? []), request])
+        })
+
+        groups.forEach((group) => {
+          const first = group[0]
+          void apolloClient.query({
+            query: DATA_GRID_FACETS_QUERY,
+            variables: {
+              fields: [...new Set(group.map((request) => request.field))],
+              search: first.search || undefined,
+              selections: first.filters.length > 0 ? first.filters : undefined,
+              facetSearch: first.facetSearch || undefined,
+              limit: first.limit,
+              offset: first.offset,
+              resource: "users",
+            },
+            fetchPolicy: "network-only",
+          }).then((response) => {
+            group.forEach((request) => {
+              const facet = response.data?.dataGridFacets.find((item) => item.field === request.field)
+              if (!facet) {
+                request.reject(new Error(`No facet data returned for ${request.field}.`))
+                return
+              }
+              request.resolve({
+                options: facet.options,
+                totalCount: facet.totalCount,
+                hasMore: facet.hasMore,
+              })
+            })
+          }).catch((caughtError: unknown) => {
+            const error = caughtError instanceof Error ? caughtError : new Error("Failed to load filter options")
+            group.forEach((request) => request.reject(error))
+          })
+        })
+      }, 10)
+    }),
     [apolloClient]
   )
 

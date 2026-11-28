@@ -14,7 +14,7 @@ type DataGridFacetsQueryData = {
 type DataGridFacetsQueryVars = {
   fields: string[]
   search?: string
-  filters?: DataGridFilter[]
+  selections?: DataGridFilter[]
   facetSearch?: string
   limit: number
   offset: number
@@ -25,7 +25,7 @@ const DATA_GRID_FACETS_QUERY = gql`
   query DataGridFacets(
     $fields: [String!]!
     $search: String
-    $filters: [DataGridFilterInput!]
+    $selections: [DataGridSelectionInput!]
     $facetSearch: String
     $limit: Int = 50
     $offset: Int = 0
@@ -34,7 +34,7 @@ const DATA_GRID_FACETS_QUERY = gql`
     dataGridFacets(
       fields: $fields
       search: $search
-      filters: $filters
+      selections: $selections
       facetSearch: $facetSearch
       limit: $limit
       offset: $offset

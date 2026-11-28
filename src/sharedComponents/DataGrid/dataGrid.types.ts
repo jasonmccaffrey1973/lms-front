@@ -6,8 +6,14 @@ type DataGridSortDirection = "asc" | "desc"
 
 type DataGridFilter = {
   field: string
-  value: string
+  includeAll: boolean
+  includeValues: string[]
+  includeSearches: string[]
+  excludeValues: string[]
+  none: boolean
 }
+
+type DataGridFilterSelection = Omit<DataGridFilter, "field">
 
 type DataGridSort = {
   field: string
@@ -26,7 +32,7 @@ type DataGridPage<TData> = {
   items: TData[]
   endCursor: string | null
   hasNextPage: boolean
-  totalCount: number
+  totalCount?: number
   filteredCount?: number
 }
 
@@ -93,6 +99,7 @@ interface DataGridProps<TData extends Record<string, unknown>> extends UseDataGr
 export type {
   RowId,
   DataGridFilter,
+  DataGridFilterSelection,
   DataGridSortDirection,
   DataGridSort,
   DataGridFetchParams,

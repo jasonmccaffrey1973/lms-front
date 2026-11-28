@@ -1,15 +1,26 @@
 import { useCallback, useMemo, useState } from "react"
-import type { DataGridFilter } from "../dataGrid.types"
+import type { DataGridFilter, DataGridFilterSelection } from "../dataGrid.types"
 
 const useDataGridFilters = () => {
   const [filters, setFilters] = useState<DataGridFilter[]>([])
 
-  const setFieldFilters = useCallback((field: string, values: string[]) => {
-    const uniqueValues = [...new Set(values)]
-    setFilters((prev) => [
-      ...prev.filter((item) => item.field !== field),
-      ...uniqueValues.map((value) => ({ field, value })),
-    ])
+  const setFieldFilter = useCallback((field: string, selection: DataGridFilterSelection | null) => {
+    setFilters((previous) => {
+      const withoutField = previous.filter((filter) => filter.field !== field)
+      if (!selection) return withoutField
+
+      return [
+        ...withoutField,
+        {
+          field,
+          includeAll: selection.includeAll,
+          includeValues: [...new Set(selection.includeValues)],
+          includeSearches: [...new Set(selection.includeSearches)],
+          excludeValues: [...new Set(selection.excludeValues)],
+          none: selection.none,
+        },
+      ]
+    })
   }, [])
 
   const removeFilter = useCallback((field: string) => {
@@ -17,13 +28,17 @@ const useDataGridFilters = () => {
   }, [])
 
   const activeFilterCount = useMemo(
-    () => new Set(filters.map((filter) => filter.field)).size,
+    () => filters.filter((filter) =>
+      filter.none
+      || filter.excludeValues.length > 0
+      || (!filter.includeAll && (filter.includeValues.length > 0 || filter.includeSearches.length > 0))
+    ).length,
     [filters]
   )
 
   return {
     filters,
-    setFieldFilters,
+    setFieldFilter,
     removeFilter,
     activeFilterCount,
   }

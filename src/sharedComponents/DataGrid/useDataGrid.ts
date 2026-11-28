@@ -36,7 +36,7 @@ const useDataGrid = <TData extends Record<string, unknown>,>({
     hasNextPage,
     loadMoreRef,
     filters,
-    setFieldFilters,
+    setFieldFilter,
     removeFilter,
     activeFilterCount,
     availableFilterFields,
@@ -107,10 +107,10 @@ const useDataGrid = <TData extends Record<string, unknown>,>({
     [resolvedRowIdKey]
   )
 
-  const [selectedRowIds, setSelectedRowIds] = useState<RowId[]>([])
+  const [selectedRowIds, setSelectedRowIds] = useState<Set<RowId>>(() => new Set())
 
   const selectedRows = useMemo(
-    () => rows.filter((row, index) => selectedRowIds.includes(resolveRowId(row, index))),
+    () => rows.filter((row, index) => selectedRowIds.has(resolveRowId(row, index))),
     [resolveRowId, rows, selectedRowIds]
   )
 
@@ -120,24 +120,32 @@ const useDataGrid = <TData extends Record<string, unknown>,>({
         return
       }
       setSelectedRowIds((prev) => {
-        const hasRow = prev.includes(rowId)
+        const hasRow = prev.has(rowId)
         if (selectionMode === "single") {
-          return hasRow ? [] : [rowId]
+          return hasRow ? new Set() : new Set([rowId])
         }
-        return hasRow ? prev.filter((item) => item !== rowId) : [...prev, rowId]
+        const next = new Set(prev)
+        if (hasRow) next.delete(rowId)
+        else next.add(rowId)
+        return next
       })
     },
     [selectionMode]
   )
 
   const allRowIds = useMemo(() => rows.map((row, index) => resolveRowId(row, index)), [resolveRowId, rows])
-  const allRowsSelected = allRowIds.length > 0 && allRowIds.every((rowId) => selectedRowIds.includes(rowId))
+  const allRowsSelected = allRowIds.length > 0 && allRowIds.every((rowId) => selectedRowIds.has(rowId))
 
   const toggleSelectAll = useCallback(() => {
     if (selectionMode !== "multiple") {
       return
     }
-    setSelectedRowIds((prev) => (allRowsSelected ? prev.filter((id) => !allRowIds.includes(id)) : allRowIds))
+    setSelectedRowIds((previous) => {
+      const next = new Set(previous)
+      if (allRowsSelected) allRowIds.forEach((id) => next.delete(id))
+      else allRowIds.forEach((id) => next.add(id))
+      return next
+    })
   }, [allRowIds, allRowsSelected, selectionMode])
 
   const resolvedFooterActions = useMemo(() => {
@@ -166,12 +174,12 @@ const useDataGrid = <TData extends Record<string, unknown>,>({
       createElement(FiltersPanel, {
         fields: availableFilterFields,
         filters,
-        setFieldFilters,
+        setFieldFilter,
         search: debouncedSearchValue,
         prefetchFacetOptions: hasLoadedInitialPage,
         fetchFacetOptions,
       }),
-    [availableFilterFields, debouncedSearchValue, fetchFacetOptions, filters, hasLoadedInitialPage, setFieldFilters]
+    [availableFilterFields, debouncedSearchValue, fetchFacetOptions, filters, hasLoadedInitialPage, setFieldFilter]
   )
 
   useEffect(() => {
