@@ -162,12 +162,20 @@ border: 1px solid var(--app-border);
 
         .filter-count {
           position: absolute;
-          top: 0.25rem;
-          right: 0.25rem;
-          inline-size: 0.5rem;
-          block-size: 0.5rem;
+          top: 0.1rem;
+          right: 0.1rem;
+          min-inline-size: 1.1rem;
+          block-size: 1.1rem;
+          padding-inline: 0.2rem;
           border-radius: 999px;
           background: var(--clr-primary);
+          color: var(--clr-text-light);
+          display: grid;
+          place-items: center;
+          font-size: 0.7rem;
+          font-weight: 700;
+          line-height: 1;
+          box-sizing: border-box;
         }
       }
     }

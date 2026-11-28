@@ -3,10 +3,9 @@ import type { DataGridFetchFacetOptions, DataGridFilter } from "../../dataGrid.t
 interface FilterFacetProps {
   name: string
   filters: DataGridFilter[]
-  noneSelected: boolean
   setFieldFilters: (field: string, values: string[]) => void
-  setFacetNoneSelected: (field: string, selected: boolean) => void
   search: string
+  prefetchFacetOptions: boolean
   fetchFacetOptions?: DataGridFetchFacetOptions
 }
 

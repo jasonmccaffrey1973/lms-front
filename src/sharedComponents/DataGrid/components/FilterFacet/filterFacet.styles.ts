@@ -241,6 +241,12 @@ svg {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  inline-size: 100%;
+
+  .facet-reset-button {
+    inline-size: 100%;
+    justify-content: center;
+  }
 }
 
 `

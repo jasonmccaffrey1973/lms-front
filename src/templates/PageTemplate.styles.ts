@@ -149,12 +149,12 @@ const StyledPageTemplate = styled.div`
                 animation: slideIn 300ms ease forwards;
             }
         }
-
         .right-sidebar-wrapper {
             position: absolute;
             top: 0;
             right: 0;
             bottom: 0;
+            z-index: 9999;
             padding-inline: 1rem;
             overflow-y: auto;
             min-width: 20rem;
@@ -186,6 +186,7 @@ const StyledPageTemplate = styled.div`
                 pointer-events: auto;
             }
         }
+
 
     }
 

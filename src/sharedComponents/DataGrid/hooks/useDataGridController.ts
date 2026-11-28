@@ -16,8 +16,8 @@ const useDataGridController = <TData extends Record<string, unknown>,>({
   const [sort, setSort] = useState<{ field: string; direction: DataGridSortDirection } | null>(null)
   const loadMoreRef = useRef<HTMLDivElement | null>(null)
 
-  const { filters, noneSelectedFields, setFieldFilters, setFacetNoneSelected, clearFilters, removeFilter, activeFilterCount } = useDataGridFilters()
-  const { rows, totalCount, filteredCount, loading, error, hasNextPage, loadNextPage } = useDataGridQuery<TData>({
+  const { filters, setFieldFilters, removeFilter, activeFilterCount } = useDataGridFilters()
+  const { rows, totalCount, filteredCount, loading, error, hasNextPage, hasLoadedInitialPage, loadNextPage } = useDataGridQuery<TData>({
     initialData,
     pageSize,
     search: debouncedSearchValue,
@@ -58,19 +58,27 @@ const useDataGridController = <TData extends Record<string, unknown>,>({
   }, [hasNextPage, loadNextPage, rows.length])
 
   const searchableRows = useMemo(() => {
-    if (fetchPage) {
-      return rows
-    }
+    if (fetchPage) return rows
 
     const normalizedSearch = debouncedSearchValue.toLowerCase()
-    if (!normalizedSearch) {
-      return rows
-    }
+    const selectedValuesByField = new Map<string, Set<string>>()
+    filters.forEach(({ field, value }) => {
+      const selectedValues = selectedValuesByField.get(field) ?? new Set<string>()
+      selectedValues.add(value)
+      selectedValuesByField.set(field, selectedValues)
+    })
 
-    return rows.filter((row) =>
-      Object.values(row).some((value) => String(value).toLowerCase().includes(normalizedSearch))
-    )
-  }, [debouncedSearchValue, fetchPage, rows])
+    return rows.filter((row) => {
+      const matchesSearch = !normalizedSearch || Object.values(row).some((value) =>
+        String(value).toLowerCase().includes(normalizedSearch)
+      )
+      if (!matchesSearch) return false
+
+      return [...selectedValuesByField].every(([field, selectedValues]) =>
+        selectedValues.has(String(row[field] ?? ""))
+      )
+    })
+  }, [debouncedSearchValue, fetchPage, filters, rows])
 
   const resolvedTotalCount = fetchPage ? totalCount : rows.length
   const resolvedFilteredCount = fetchPage ? filteredCount : searchableRows.length
@@ -111,14 +119,12 @@ const useDataGridController = <TData extends Record<string, unknown>,>({
     sort,
     toggleSort,
     loading,
+    hasLoadedInitialPage,
     error,
     hasNextPage,
     loadMoreRef,
     filters,
-    noneSelectedFields,
     setFieldFilters,
-    setFacetNoneSelected,
-    clearFilters,
     removeFilter,
     activeFilterCount,
     availableFilterFields,

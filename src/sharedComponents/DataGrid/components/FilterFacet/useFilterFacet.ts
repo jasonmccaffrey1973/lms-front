@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { ChangeEvent, MouseEvent } from "react"
 import type { FilterFacetProps, FilterOption } from "./filterFacet.types"
 
 const FACET_PAGE_SIZE = 50
 const FACET_SEARCH_DEBOUNCE_MS = 200
 
-const useFilterFacet = ({ name, filters, noneSelected, setFieldFilters, setFacetNoneSelected, search, fetchFacetOptions }: FilterFacetProps) => {
+const useFilterFacet = ({ name, filters, setFieldFilters, search, prefetchFacetOptions, fetchFacetOptions }: FilterFacetProps) => {
   const [options, setOptions] = useState<FilterOption[]>([])
   const [searchValue, setSearchValue] = useState("")
   const [facetOpen, setFacetOpen] = useState(false)
@@ -16,17 +16,32 @@ const useFilterFacet = ({ name, filters, noneSelected, setFieldFilters, setFacet
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const requestVersion = useRef(0)
+  const lastFetchKey = useRef<string | null>(null)
+  const facetFilters = useMemo(
+    () => filters.filter((filter) => filter.field !== name),
+    [filters, name]
+  )
+  const facetFilterKey = JSON.stringify(facetFilters)
+  const facetFiltersRef = useRef(facetFilters)
+  const queryKey = JSON.stringify([search, searchValue.trim(), facetFilterKey])
+  const shouldFetchOptions = facetOpen || prefetchFacetOptions
   const optionsSearchKey = useRef(JSON.stringify([search, searchValue.trim()]))
   const optionsListRef = useRef<HTMLUListElement | null>(null)
   const loadMoreSentinelRef = useRef<HTMLLIElement | null>(null)
 
   useEffect(() => {
-    if (!facetOpen || !fetchFacetOptions) {
+    facetFiltersRef.current = facetFilters
+  }, [facetFilters])
+
+  useEffect(() => {
+    if (!shouldFetchOptions || !fetchFacetOptions || lastFetchKey.current === queryKey) {
       return
     }
 
     const version = ++requestVersion.current
     let isCurrent = true
+    let completed = false
+    lastFetchKey.current = queryKey
     const searchKey = JSON.stringify([search, searchValue.trim()])
 
     const timeout = window.setTimeout(() => {
@@ -43,11 +58,12 @@ const useFilterFacet = ({ name, filters, noneSelected, setFieldFilters, setFacet
       void fetchFacetOptions({
         field: name,
         search,
-        filters,
+        filters: facetFiltersRef.current,
         facetSearch: searchValue.trim(),
         limit: FACET_PAGE_SIZE,
         offset: 0,
       }).then((page) => {
+        completed = true
         if (!isCurrent || requestVersion.current !== version) return
         setOptions((current) => {
           const merged = new Map(current.map((option) => [option.value, option]))
@@ -58,7 +74,9 @@ const useFilterFacet = ({ name, filters, noneSelected, setFieldFilters, setFacet
         setTotalCount(page.totalCount)
         setLoadedCount(page.options.length)
       }).catch((caughtError: unknown) => {
+        completed = true
         if (!isCurrent || requestVersion.current !== version) return
+        lastFetchKey.current = null
         setError(caughtError instanceof Error ? caughtError.message : "Failed to load filter options")
       }).finally(() => {
         if (isCurrent && requestVersion.current === version) setLoading(false)
@@ -68,9 +86,10 @@ const useFilterFacet = ({ name, filters, noneSelected, setFieldFilters, setFacet
     return () => {
       isCurrent = false
       window.clearTimeout(timeout)
+      if (!completed && lastFetchKey.current === queryKey) lastFetchKey.current = null
       if (requestVersion.current === version) requestVersion.current += 1
     }
-  }, [facetOpen, fetchFacetOptions, filters, name, search, searchValue])
+  }, [fetchFacetOptions, name, queryKey, search, searchValue, shouldFetchOptions])
 
   const loadMore = useCallback(async () => {
     if (!fetchFacetOptions || !hasMore || loading || loadingMore) return
@@ -82,7 +101,7 @@ const useFilterFacet = ({ name, filters, noneSelected, setFieldFilters, setFacet
       const page = await fetchFacetOptions({
         field: name,
         search,
-        filters,
+        filters: facetFiltersRef.current,
         facetSearch: searchValue.trim(),
         limit: FACET_PAGE_SIZE,
         offset: loadedCount,
@@ -99,7 +118,7 @@ const useFilterFacet = ({ name, filters, noneSelected, setFieldFilters, setFacet
     } finally {
       if (requestVersion.current === version) setLoadingMore(false)
     }
-  }, [fetchFacetOptions, filters, hasMore, loadedCount, loading, loadingMore, name, search, searchValue])
+  }, [fetchFacetOptions, hasMore, loadedCount, loading, loadingMore, name, search, searchValue])
 
   const fetchAllFacetValues = useCallback(async (facetSearch: string) => {
     if (!fetchFacetOptions) return options.map((option) => option.value)
@@ -111,7 +130,7 @@ const useFilterFacet = ({ name, filters, noneSelected, setFieldFilters, setFacet
       const page = await fetchFacetOptions({
         field: name,
         search,
-        filters,
+        filters: facetFiltersRef.current,
         facetSearch,
         limit: 200,
         offset,
@@ -121,7 +140,7 @@ const useFilterFacet = ({ name, filters, noneSelected, setFieldFilters, setFacet
       hasNextPage = page.hasMore && page.options.length > 0
     }
     return [...new Set(values)]
-  }, [fetchFacetOptions, filters, name, options, search])
+  }, [fetchFacetOptions, name, options, search])
 
   useEffect(() => {
     const root = optionsListRef.current
@@ -146,47 +165,21 @@ const useFilterFacet = ({ name, filters, noneSelected, setFieldFilters, setFacet
   }
 
   const fieldValues = filters.filter((filter) => filter.field === name).map((filter) => filter.value)
-  const isOptionSelected = (option: FilterOption) =>
-    !noneSelected && (fieldValues.length === 0 || fieldValues.includes(option.value))
+  const isOptionSelected = (option: FilterOption) => fieldValues.includes(option.value)
 
-  const toggleOption = async (option: FilterOption) => {
-    if (noneSelected) {
-      setFacetNoneSelected(name, false)
-      setFieldFilters(name, [option.value])
-      return
-    }
-
-    if (fieldValues.length === 0) {
-      setLoadingMore(true)
-      setError(null)
-      try {
-        const allValues = await fetchAllFacetValues("")
-        const remainingValues = allValues.filter((value) => value !== option.value)
-        setFieldFilters(name, remainingValues)
-        setFacetNoneSelected(name, remainingValues.length === 0)
-      } catch (caughtError) {
-        setError(caughtError instanceof Error ? caughtError.message : "Failed to update filter selection")
-      } finally {
-        setLoadingMore(false)
-      }
-      return
-    }
-
+  const toggleOption = (option: FilterOption) => {
     const nextValues = fieldValues.includes(option.value)
       ? fieldValues.filter((value) => value !== option.value)
       : [...fieldValues, option.value]
     setFieldFilters(name, nextValues)
-    setFacetNoneSelected(name, nextValues.length === 0)
   }
 
   const showOnly = (option: FilterOption, event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation()
-    setFacetNoneSelected(name, false)
     setFieldFilters(name, [option.value])
   }
 
   const showAll = async () => {
-    if (fieldValues.length === 0 && !noneSelected) return
     const version = requestVersion.current
     const query = searchValue.trim().toLowerCase()
     const selectedOutsideSearch = filters
@@ -205,7 +198,6 @@ const useFilterFacet = ({ name, filters, noneSelected, setFieldFilters, setFacet
 
       if (requestVersion.current === version) {
         setFieldFilters(name, [...selectedOutsideSearch, ...allValues])
-        setFacetNoneSelected(name, false)
       }
     } catch (caughtError) {
       if (requestVersion.current === version) {
@@ -219,20 +211,18 @@ const useFilterFacet = ({ name, filters, noneSelected, setFieldFilters, setFacet
   const showNone = (event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation()
     setFieldFilters(name, [])
-    setFacetNoneSelected(name, true)
   }
 
   const clearAllFilters = () => {
     setFieldFilters(name, [])
-    setFacetNoneSelected(name, false)
   }
 
   const matchingSelectedCount = fieldValues.filter((value) =>
     !searchValue.trim() || value.toLowerCase().includes(searchValue.trim().toLowerCase())
   ).length
-  const allMatchingOptionsSelected = !noneSelected && (
-    fieldValues.length === 0 || (totalCount > 0 && matchingSelectedCount >= totalCount)
-  )
+  const allMatchingOptionsSelected = options.length > 0
+    && options.every((option) => isOptionSelected(option))
+    && (fieldValues.length === 0 || (totalCount > 0 && matchingSelectedCount >= totalCount))
 
   const getOptionAction = (option: FilterOption) => {
     if (allMatchingOptionsSelected) return { label: "Show None", action: showNone }
@@ -252,6 +242,7 @@ const useFilterFacet = ({ name, filters, noneSelected, setFieldFilters, setFacet
 
   return {
     options,
+    hasSelectedOptions: fieldValues.length > 0,
     searchValue,
     handleSearchChange,
     isOptionSelected,

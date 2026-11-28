@@ -31,14 +31,12 @@ const useDataGrid = <TData extends Record<string, unknown>,>({
     sort,
     toggleSort,
     loading,
+    hasLoadedInitialPage,
     error,
     hasNextPage,
     loadMoreRef,
     filters,
-    noneSelectedFields,
     setFieldFilters,
-    setFacetNoneSelected,
-    clearFilters,
     removeFilter,
     activeFilterCount,
     availableFilterFields,
@@ -168,14 +166,12 @@ const useDataGrid = <TData extends Record<string, unknown>,>({
       createElement(FiltersPanel, {
         fields: availableFilterFields,
         filters,
-        noneSelectedFields,
         setFieldFilters,
-        setFacetNoneSelected,
         search: debouncedSearchValue,
+        prefetchFacetOptions: hasLoadedInitialPage,
         fetchFacetOptions,
-        clearFilters,
       }),
-    [availableFilterFields, clearFilters, debouncedSearchValue, fetchFacetOptions, filters, noneSelectedFields, setFacetNoneSelected, setFieldFilters]
+    [availableFilterFields, debouncedSearchValue, fetchFacetOptions, filters, hasLoadedInitialPage, setFieldFilters]
   )
 
   useEffect(() => {

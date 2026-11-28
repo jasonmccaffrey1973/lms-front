@@ -39,14 +39,14 @@ const DataGridHeader = ({ title, searchValue, setSearchValue,  openFilters, acti
             type="button"
             color="transparent"
             textColor="var(--app-text)"
-            aria-label="Open data filters"
-            title="Filters"
+            aria-label={`Open data filters${activeFilterCount > 0 ? `, ${activeFilterCount} active` : ""}`}
+            title={activeFilterCount > 0 ? `Filters (${activeFilterCount} active)` : "Filters"}
             className="data-filter-button"
             onClick={openFilters}
             >
             <SVGIcon icon="filter" />
             {activeFilterCount > 0 ? (
-                <span className="filter-count" aria-hidden="true" />
+                <span className="filter-count" aria-hidden="true">{activeFilterCount}</span>
             ) : null}
             </Button>
         </div>

@@ -25,6 +25,7 @@ const useDataGridQuery = <TData,>({
   const [hasNextPage, setHasNextPage] = useState(false)
   const [totalCount, setTotalCount] = useState(initialData.length)
   const [filteredCount, setFilteredCount] = useState(initialData.length)
+  const [hasLoadedInitialPage, setHasLoadedInitialPage] = useState(!fetchPage)
 
   const filterKey = useMemo(() => JSON.stringify(filters), [filters])
   const sortKey = useMemo(() => JSON.stringify(sort), [sort])
@@ -57,6 +58,7 @@ const useDataGridQuery = <TData,>({
         setHasNextPage(page.hasNextPage)
         setTotalCount(page.totalCount)
         setFilteredCount(page.filteredCount ?? page.totalCount)
+        setHasLoadedInitialPage(true)
       } catch (caughtError) {
         if (isCancelled) {
           return
@@ -108,6 +110,7 @@ const useDataGridQuery = <TData,>({
     rows: fetchPage ? rows : initialData,
     totalCount: fetchPage ? totalCount : initialData.length,
     filteredCount: fetchPage ? filteredCount : initialData.length,
+    hasLoadedInitialPage,
     loading,
     error,
     hasNextPage,

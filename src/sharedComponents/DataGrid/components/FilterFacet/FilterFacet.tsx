@@ -1,11 +1,12 @@
 import capitalizeWord from "../../../../helperFunctions/capitalizeWord"
 import Button from "../../../Button/Button"
+import Render from "../../../Render"
 import SVGIcon from "../../../SVG/SVGIcon"
 import { StyledFilterFacet } from "./filterFacet.styles"
 import type { FilterFacetProps } from "./filterFacet.types"
 import useFilterFacet from "./useFilterFacet"
 
-const FilterFacet = ({ name, filters, noneSelected, setFieldFilters, setFacetNoneSelected, search, fetchFacetOptions }: FilterFacetProps) => {
+const FilterFacet = ({ name, filters, setFieldFilters, search, prefetchFacetOptions, fetchFacetOptions }: FilterFacetProps) => {
   const {
     options,
     searchValue,
@@ -19,7 +20,8 @@ const FilterFacet = ({ name, filters, noneSelected, setFieldFilters, setFacetNon
     optionsListRef,
     loadMoreSentinelRef,
     clearAllFilters,
-  } = useFilterFacet({ name, filters, noneSelected, setFieldFilters, setFacetNoneSelected, search, fetchFacetOptions })
+    hasSelectedOptions,
+  } = useFilterFacet({ name, filters, setFieldFilters, search, prefetchFacetOptions, fetchFacetOptions })
   const displayName = capitalizeWord(name)
   return (
     <StyledFilterFacet>
@@ -82,10 +84,14 @@ const FilterFacet = ({ name, filters, noneSelected, setFieldFilters, setFacetNon
             })}
             {hasMore ? <li ref={loadMoreSentinelRef} className="facet-load-sentinel" aria-hidden="true" /> : null}
           </ul>
-          <Button type="button" className="facet-reset-button" color="primary" onClick={clearAllFilters}>Reset</Button>
         </div>
       </div>
       <div className="facet-footer">
+        <Render if={isFacetOpen && hasSelectedOptions}>
+          <Button type="button" className="facet-reset-button" color="primary" onClick={clearAllFilters}>
+            Reset
+          </Button>
+        </Render>
       </div>
     </StyledFilterFacet>
   )
