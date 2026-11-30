@@ -1,7 +1,8 @@
 import type { DataGridFetchFacetOptions, DataGridFilter } from "../../dataGrid.types"
 
 interface FilterFacetProps {
-  name: string
+  field: string
+  label: string
   filters: DataGridFilter[]
   setFieldFilter: (field: string, selection: Omit<DataGridFilter, "field"> | null) => void
   search: string

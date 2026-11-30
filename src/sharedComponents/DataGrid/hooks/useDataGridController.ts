@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import type { DataGridSortDirection, UseDataGridProps } from "../dataGrid.types"
+import type { DataGridFilterField, DataGridSortDirection, UseDataGridProps } from "../dataGrid.types"
 import useDataGridFilters from "./useDataGridFilters"
 import useDataGridQuery from "./useDataGridQuery"
 import { matchesDataGridFilter } from "../filterMatching"
@@ -10,7 +10,7 @@ const useDataGridController = <TData extends Record<string, unknown>,>({
   initialData = [] as TData[],
   pageSize = 50,
   fetchPage,
-  filterableFields,
+  filterableFields = [],
 }: UseDataGridProps<TData>) => {
   const [searchValue, setSearchValue] = useState("")
   const [debouncedSearchValue, setDebouncedSearchValue] = useState("")
@@ -68,26 +68,22 @@ const useDataGridController = <TData extends Record<string, unknown>,>({
       )
       if (!matchesSearch) return false
 
-      return filters.every((filter) =>
-        matchesDataGridFilter(filter, String(row[filter.field] ?? ""))
-      )
+      return filters.every((filter) => {
+        const field = filterableFields.find((item) => item.field === filter.field)
+        const rawValue = field?.getValue
+          ? field.getValue(row)
+          : row[filter.field]
+        const values = Array.isArray(rawValue) ? rawValue : [rawValue]
+
+        return values.some((value) => matchesDataGridFilter(filter, String(value ?? "")))
+      })
     })
-  }, [debouncedSearchValue, fetchPage, filters, rows])
+  }, [debouncedSearchValue, fetchPage, filterableFields, filters, rows])
 
   const resolvedTotalCount = fetchPage ? totalCount : rows.length
   const resolvedFilteredCount = fetchPage ? filteredCount : searchableRows.length
 
-  const availableFilterFields = useMemo(() => {
-    if (filterableFields && filterableFields.length > 0) {
-      return filterableFields
-    }
-
-    if (!rows[0]) {
-      return [] as Array<Extract<keyof TData, string>>
-    }
-
-    return Object.keys(rows[0]) as Array<Extract<keyof TData, string>>
-  }, [filterableFields, rows])
+  const availableFilterFields = useMemo<DataGridFilterField<TData>[]>(() => filterableFields, [filterableFields])
 
   const clearSearch = () => setSearchValue("")
   const toggleSort = (field: string) => {

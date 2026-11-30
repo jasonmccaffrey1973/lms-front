@@ -1,26 +1,23 @@
 import { useApolloClient } from "@apollo/client/react"
 import { useCallback, useMemo, useRef } from "react"
-import type { DataGridColumn, DataGridFacetOptionsPage, DataGridFetchFacetOptions, DataGridFetchPage, DataGridFilter, DataGridFooterAction, DataGridSort } from "../../sharedComponents/DataGrid/dataGrid.types"
+import type { DataGridColumn, DataGridFacetOptionsPage, DataGridFetchFacetOptions, DataGridFetchPage, DataGridFilter, DataGridFooterAction, DataGridSort, SortDirection } from "../../sharedComponents/DataGrid/dataGrid.types"
 import { DATA_GRID_FACETS_QUERY } from "../../sharedComponents/DataGrid/dataQueries/dataGridFacets.query"
 import {
   USERS_CONNECTION_QUERY,
   USERS_WITH_META_CONNECTION_QUERY,
-  type SortDirection,
-  type UserDataGridRow,
-  type UsersQueryVars,
-  type UsersSortableField,
 } from "../../sharedComponents/DataGrid/dataQueries/users.query"
+import { DATAGRID_COLUMNS } from "./adminUsers.constants"
+import type { UserDataGridRow, UsersQueryVars } from "./adminUsers.types"
 
-const SORT_FIELD_MAP: Record<string, UsersSortableField> = {
-  name: "NAME",
-  email: "EMAIL",
-}
-
+/** ========================================================================
+ *  Hook for managing admin users data grid, including fetching pages and 
+ *  facet options.
+ ** ======================================================================== */
 const mapSort = (sort: DataGridSort | null) => {
   if (!sort) {
     return undefined
   }
-  const mappedField = SORT_FIELD_MAP[sort.field]
+  const mappedField = Object.values(DATAGRID_COLUMNS).find((column) => column.key === sort.field)?.sortField
   if (!mappedField) {
     return undefined
   }
@@ -163,17 +160,10 @@ const useAdminUsers = () => {
   )
 
   const columns = useMemo<DataGridColumn<UserDataGridRow>[]>(
-    () => [
-      { key: "id", header: "ID", visible: false, sortable: false },
-      { key: "name", header: "Name", sortable: true },
-      { key: "email", header: "Email", sortable: true },
-      {
-        key: "__typename",
-        header: "Role",
-        sortable: false,
-        render: (row) => row.__typename ?? "",
-      },
-    ],
+    () => Object.values(DATAGRID_COLUMNS).map(({ sortField, ...column }) => ({
+      ...column,
+      sortable: Boolean(sortField),
+    })),
     []
   )
 
@@ -191,7 +181,7 @@ const useAdminUsers = () => {
       {
         id: "edit-users",
         label: "Edit",
-        isVisible: (selectedRows) => selectedRows.length > 1,
+        isVisible: (selectedRows) => selectedRows.length > 0,
         onClick: (selectedRows) => {
           console.log("Edit users", selectedRows)
         },
@@ -200,7 +190,7 @@ const useAdminUsers = () => {
       {
         id: "delete-users",
         label: "Delete",
-        isVisible: (selectedRows) => selectedRows.length > 1,
+        isVisible: (selectedRows) => selectedRows.length > 0,
         onClick: (selectedRows) => {
           console.log("Delete users", selectedRows)
         },

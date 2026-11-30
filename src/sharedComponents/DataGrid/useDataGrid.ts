@@ -18,6 +18,7 @@ const useDataGrid = <TData extends Record<string, unknown>,>({
   emptyMessage = DEFAULT_EMPTY_MESSAGE,
   selectionMode = "none",
   enableColumnVisibilityToggle = false,
+  onNewRecord,
   footerActions = [],
 }: DataGridProps<TData>) => {
   const { setRightSidebarContent, openRightSideBar } = useRightSidebar()
@@ -188,8 +189,8 @@ const useDataGrid = <TData extends Record<string, unknown>,>({
 
   useEffect(() => () => setRightSidebarContent(null), [setRightSidebarContent])
 
-  const newRecord = ({ type }: { type?: string }) => () => {
-    console.log(`Creating new record of type: ${type}`)
+  const newRecord = (params: { type?: string }) => () => {
+    onNewRecord?.(params)
   }
 
   return {

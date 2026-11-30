@@ -1,19 +1,35 @@
+/** -------------------------------------------------------------------------------
+ * Formats date and time in a user-friendly manner.
+ * @param dateString - The date string to format.
+ * @returns A human-readable date and time string.
+ * ------------------------------------------------------------------------------- */
 const timeFormatter = new Intl.DateTimeFormat('en-US', {
   hour: 'numeric',
   minute: '2-digit',
   hour12: true,
 });
 
+/** -------------------------------------------------------------------------------
+ * Date formatter for long-form dates.
+ * ------------------------------------------------------------------------------- */
 const dateFormatter = new Intl.DateTimeFormat('en-US', {
   month: 'long',
   day: 'numeric',
   year: 'numeric',
 });
 
+/** -------------------------------------------------------------------------------
+ * Relative time formatter for phrases like "X minutes ago" or "in X hours".
+ * ------------------------------------------------------------------------------- */
 const relativeFormatter = new Intl.RelativeTimeFormat('en-US', {
   numeric: 'auto',
 });
 
+/** -------------------------------------------------------------------------------
+ * Formats a date string into a friendly, human-readable format.
+ * @param dateString - The date string to format.
+ * @returns A friendly date and time string.
+ * ------------------------------------------------------------------------------- */
 const friendlyDateTime = (dateString: string): string => {
   // If the input is just an integer (e.g., "1", "42"), treat it as a version string
   if (/^\d+$/.test(dateString.trim())) {

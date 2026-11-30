@@ -6,7 +6,7 @@ import { StyledFilterFacet } from "./filterFacet.styles"
 import type { FilterFacetProps } from "./filterFacet.types"
 import useFilterFacet from "./useFilterFacet"
 
-const FilterFacet = ({ name, filters, setFieldFilter, search, prefetchFacetOptions, fetchFacetOptions }: FilterFacetProps) => {
+const FilterFacet = ({ field, label, filters, setFieldFilter, search, prefetchFacetOptions, fetchFacetOptions }: FilterFacetProps) => {
   const {
     options,
     searchValue,
@@ -21,8 +21,8 @@ const FilterFacet = ({ name, filters, setFieldFilter, search, prefetchFacetOptio
     loadMoreSentinelRef,
     clearAllFilters,
     hasSelectedOptions,
-  } = useFilterFacet({ name, filters, setFieldFilter, search, prefetchFacetOptions, fetchFacetOptions })
-  const displayName = capitalizeWord(name)
+  } = useFilterFacet({ field, label, filters, setFieldFilter, search, prefetchFacetOptions, fetchFacetOptions })
+  const displayName = label || capitalizeWord(field)
   return (
     <StyledFilterFacet>
       <Button
@@ -30,22 +30,22 @@ const FilterFacet = ({ name, filters, setFieldFilter, search, prefetchFacetOptio
         type="button"
         color="transparent"
         onClick={toggleFacetOpen}
-        aria-controls={`facet-body-${name}`}
+        aria-controls={`facet-body-${field}`}
         aria-expanded={isFacetOpen}
       >
         <h2 className="facet-title">{displayName}</h2>
         <span className="icon-wrapper"><SVGIcon icon="chevronDown" /></span>
       </Button>
-      <div className="facet-body" aria-expanded={isFacetOpen} id={`facet-body-${name}`}>
+      <div className="facet-body" aria-expanded={isFacetOpen} id={`facet-body-${field}`}>
         <div className="facet-body-inner">
           <div className="facet-search-wrapper">
-            <label className="svg-wrapper" htmlFor={`facet-search-${name}`}>
+            <label className="svg-wrapper" htmlFor={`facet-search-${field}`}>
               <SVGIcon icon="search" />
             </label>
             <input
               type="search"
               placeholder={`Search ${displayName} Options...`}
-              id={`facet-search-${name}`}
+              id={`facet-search-${field}`}
               value={searchValue}
               onChange={handleSearchChange}
             />

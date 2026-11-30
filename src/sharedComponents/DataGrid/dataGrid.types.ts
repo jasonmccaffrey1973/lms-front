@@ -15,6 +15,18 @@ type DataGridFilter = {
 
 type DataGridFilterSelection = Omit<DataGridFilter, "field">
 
+type DataGridFilterFieldConfig = {
+  /** Stable key understood by the page's data and facet fetchers. */
+  field: string
+  /** Human-readable facet heading. */
+  label: string
+}
+
+type DataGridFilterField<TData> = DataGridFilterFieldConfig & {
+  /** Optional local-data value resolver for scalar or multi-valued fields. */
+  getValue?: (row: TData) => string | string[] | null | undefined
+}
+
 type DataGridSort = {
   field: string
   direction: DataGridSortDirection
@@ -83,9 +95,10 @@ interface UseDataGridProps<TData> {
   pageSize?: number
   fetchPage?: DataGridFetchPage<TData>
   fetchFacetOptions?: DataGridFetchFacetOptions
-  filterableFields?: Array<Extract<keyof TData, string>>
+  filterableFields?: DataGridFilterField<TData>[]
   selectionMode?: DataGridSelectionMode
   enableColumnVisibilityToggle?: boolean
+  onNewRecord?: (params: { type?: string }) => void
 }
 
 interface DataGridProps<TData extends Record<string, unknown>> extends UseDataGridProps<TData> {
@@ -96,10 +109,14 @@ interface DataGridProps<TData extends Record<string, unknown>> extends UseDataGr
   footerActions?: DataGridFooterAction<TData>[]
 }
 
+type SortDirection = "ASC" | "DESC"
+
 export type {
   RowId,
   DataGridFilter,
   DataGridFilterSelection,
+  DataGridFilterFieldConfig,
+  DataGridFilterField,
   DataGridSortDirection,
   DataGridSort,
   DataGridFetchParams,
@@ -113,4 +130,5 @@ export type {
   DataGridFooterAction,
   UseDataGridProps,
   DataGridProps,
+  SortDirection,
 }

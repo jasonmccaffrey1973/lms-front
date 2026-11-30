@@ -15,7 +15,7 @@ const emptySelection = (): DataGridFilterSelection => ({
   none: false,
 })
 
-const useFilterFacet = ({ name, filters, setFieldFilter, search, prefetchFacetOptions, fetchFacetOptions }: FilterFacetProps) => {
+const useFilterFacet = ({ field, filters, setFieldFilter, search, prefetchFacetOptions, fetchFacetOptions }: FilterFacetProps) => {
   const [options, setOptions] = useState<FilterOption[]>([])
   const [searchValue, setSearchValue] = useState("")
   const [facetOpen, setFacetOpen] = useState(false)
@@ -27,11 +27,11 @@ const useFilterFacet = ({ name, filters, setFieldFilter, search, prefetchFacetOp
   const [error, setError] = useState<string | null>(null)
   const requestVersion = useRef(0)
   const lastFetchKey = useRef<string | null>(null)
-  const selection = filters.find((filter) => filter.field === name)
+  const selection = filters.find((filter) => filter.field === field)
   const filtersRef = useRef(filters)
   const otherFacetFilters = useMemo(
-    () => filters.filter((filter) => filter.field !== name),
-    [filters, name]
+    () => filters.filter((filter) => filter.field !== field),
+    [filters, field]
   )
   const queryKey = JSON.stringify([search, searchValue.trim(), otherFacetFilters])
   const shouldFetchOptions = facetOpen || prefetchFacetOptions
@@ -64,7 +64,7 @@ const useFilterFacet = ({ name, filters, setFieldFilter, search, prefetchFacetOp
       }
 
       void fetchFacetOptions({
-        field: name,
+        field,
         search,
         filters: filtersRef.current,
         facetSearch: searchValue.trim(),
@@ -97,7 +97,7 @@ const useFilterFacet = ({ name, filters, setFieldFilter, search, prefetchFacetOp
       if (!completed && lastFetchKey.current === queryKey) lastFetchKey.current = null
       if (requestVersion.current === version) requestVersion.current += 1
     }
-  }, [fetchFacetOptions, name, queryKey, search, searchValue, shouldFetchOptions])
+  }, [fetchFacetOptions, field, queryKey, search, searchValue, shouldFetchOptions])
 
   const loadMore = useCallback(async () => {
     if (!fetchFacetOptions || !hasMore || loading || loadingMore) return
@@ -107,7 +107,7 @@ const useFilterFacet = ({ name, filters, setFieldFilter, search, prefetchFacetOp
 
     try {
       const page = await fetchFacetOptions({
-        field: name,
+        field,
         search,
         filters: filtersRef.current,
         facetSearch: searchValue.trim(),
@@ -126,7 +126,7 @@ const useFilterFacet = ({ name, filters, setFieldFilter, search, prefetchFacetOp
     } finally {
       if (requestVersion.current === version) setLoadingMore(false)
     }
-  }, [fetchFacetOptions, hasMore, loadedCount, loading, loadingMore, name, search, searchValue])
+  }, [fetchFacetOptions, field, hasMore, loadedCount, loading, loadingMore, search, searchValue])
 
   useEffect(() => {
     const root = optionsListRef.current
@@ -154,8 +154,8 @@ const useFilterFacet = ({ name, filters, setFieldFilter, search, prefetchFacetOp
   }, [selection])
 
   const writeSelection = useCallback((next: DataGridFilterSelection | null) => {
-    setFieldFilter(name, next)
-  }, [name, setFieldFilter])
+    setFieldFilter(field, next)
+  }, [field, setFieldFilter])
 
   const toggleOption = (option: FilterOption) => {
     const current = selection ?? emptySelection()

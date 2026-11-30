@@ -1,9 +1,9 @@
 import Render from "../../Render"
-import type { DataGridFetchFacetOptions, DataGridFilter } from "../dataGrid.types"
+import type { DataGridFetchFacetOptions, DataGridFilter, DataGridFilterFieldConfig } from "../dataGrid.types"
 import FilterFacet from "./FilterFacet/FilterFacet"
 
 type FiltersPanelProps = {
-  fields: string[]
+  fields: DataGridFilterFieldConfig[]
   filters: DataGridFilter[]
   setFieldFilter: (field: string, selection: Omit<DataGridFilter, "field"> | null) => void
   search: string
@@ -18,10 +18,11 @@ const FiltersPanel = ({ fields, filters, setFieldFilter, search, prefetchFacetOp
       <h2>Filters</h2>
       <div className="datagrid-filters-panel__fields">
         <Render if={fields.length > 0}>
-          {fields.map((field) => (
+          {fields.map(({ field, label }) => (
             <FilterFacet 
               key={field}
-              name={field}
+              field={field}
+              label={label}
               filters={filters}
               setFieldFilter={setFieldFilter}
               search={search}

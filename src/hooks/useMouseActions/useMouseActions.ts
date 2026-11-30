@@ -6,6 +6,19 @@ import type {
   PinchZoomPayload,
 } from "./useMouseActions.types";
 
+/** -------------------------------------------------------------------------------
+ * Custom hook to handle various mouse actions including clicks, drags,
+ * wheel events, and pinch-zoom gestures.
+ * 
+ * @param options - Configuration options and event callbacks for mouse actions.
+ * @returns A ref object to attach to the target element.
+ * @example
+ * const ref = useMouseActions({
+ *   onClick: (e) => console.log("Clicked!", e),
+ *   onDrag: (payload) => console.log("Dragging!", payload),
+ * });
+ * <div ref={ref}>Drag me!</div>
+ * ------------------------------------------------------------------------------- */
 export const useMouseActions = <T extends HTMLElement = HTMLDivElement>({
   ref: externalRef,
   onClick,

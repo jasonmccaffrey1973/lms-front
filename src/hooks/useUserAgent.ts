@@ -1,5 +1,13 @@
 import { useEffect, useState } from 'react'
 
+/** -------------------------------------------------------------------------------
+ * Custom hook to detect and provide information about the user's device, platform,
+ * operating system, browser, and public IP address.
+ * @returns An object containing user agent details, device type, OS, browser, and IP address.
+ * @example
+ * const userAgentInfo = useUserAgent();
+ * console.log(userAgentInfo);
+ * ------------------------------------------------------------------------------- */
 const useUserAgent = () => {
     const [ipAddress, setIpAddress] = useState<string | undefined>(undefined)
 

@@ -1,58 +1,8 @@
 import { gql } from "@apollo/client"
 import type { TypedDocumentNode } from "@apollo/client"
-import type { DataGridFilter } from "../dataGrid.types"
 
-export type UserDataGridRow = {
-  id: string
-  name: string
-  email: string
-  __typename?: string
-}
 
-export type UsersFilterInput = {
-  field: string
-  value: string
-}
-
-export type UsersSortableField = "NAME" | "EMAIL" | "USERNAME" | "CREATED_AT"
-export type SortDirection = "ASC" | "DESC"
-
-export type UsersSortInput = {
-  field: UsersSortableField
-  direction: SortDirection
-}
-
-type UsersMetaData = {
-  usersMeta: {
-    totalCount: number
-    filteredCount: number
-  }
-}
-
-type UsersQueryData = {
-  users: {
-    edges: Array<{
-      cursor: string
-      node: UserDataGridRow
-    }>
-    pageInfo: {
-      hasNextPage: boolean
-      endCursor: string | null
-    }
-  }
-}
-
-type UsersQueryVars = {
-  first: number
-  after?: string
-  search?: string
-  filters?: UsersFilterInput[]
-  selections?: DataGridFilter[]
-  sort?: UsersSortInput
-}
-
-type UsersWithMetaQueryData = UsersQueryData & UsersMetaData
-export type { UsersWithMetaQueryData, UsersQueryData, UsersQueryVars }
+import type { UsersQueryData, UsersQueryVars, UsersMetaData, UsersWithMetaQueryData } from "../../../pages/admin.users/adminUsers.types"
 
 export const USERS_CONNECTION_QUERY = gql`
   query GetUsers($first: Int!, $after: String, $search: String, $filters: [UsersFilter!], $selections: [DataGridSelectionInput!], $sort: UsersSortInput) {

@@ -20,6 +20,7 @@ const DataGrid = <TData extends Record<string, unknown>,>({
   title,
   selectionMode,
   enableColumnVisibilityToggle,
+  onNewRecord,
   footerActions,
 }: DataGridProps<TData>) => {
   const {
@@ -63,6 +64,7 @@ const DataGrid = <TData extends Record<string, unknown>,>({
     emptyMessage,
     selectionMode,
     enableColumnVisibilityToggle,
+    onNewRecord,
     footerActions,
   })
 

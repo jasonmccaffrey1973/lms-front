@@ -1,8 +1,10 @@
+import { useNavigate } from "react-router-dom"
 import DataGrid from "../../sharedComponents/DataGrid/DataGrid"
-import type { UserDataGridRow } from "../../sharedComponents/DataGrid/dataQueries/users.query"
+import type { UserDataGridRow } from "./adminUsers.types"
 import useAdminUsers from "./useAdminUsers"
 
 const AdminUsers = () => {
+  const navigate = useNavigate()
   const { fetchPage, fetchFacetOptions, columns, footerActions } = useAdminUsers()
   
   return (
@@ -11,7 +13,8 @@ const AdminUsers = () => {
       initialData={[]}
       fetchPage={fetchPage}
       fetchFacetOptions={fetchFacetOptions}
-      filterableFields={["name", "email"]}
+      filterableFields={[]}
+      onNewRecord={() => navigate("/admin/user/new")}
       columns={columns}
       selectionMode="multiple"
       enableColumnVisibilityToggle
