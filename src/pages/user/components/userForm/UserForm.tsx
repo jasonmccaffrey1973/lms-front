@@ -69,18 +69,6 @@ const UserForm = ({ mode, user, isSubmitting, onSubmit, onCancel, onEdit }: User
                 
               />
             ))}
-
-{/* 
-            <UserTypeItem
-              label="Login Information"
-              selected={true}
-              onChange={() => {}}
-            />
-            <UserTypeItem
-              label="Contact Information"
-              selected={false}
-              onChange={() => {}}
-            /> */}
           </ul>
         </div>
         <div className="user-form-footer user-form-actions">
