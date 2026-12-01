@@ -38,6 +38,24 @@ type UserQueryVariables = {
   id: string
 }
 
+export type UserMeta = {
+  id: string
+  user_id: string
+  meta_key: string
+  meta_value: unknown
+  position: number
+  created_at: string
+  updated_at: string
+}
+
+type UserMetaQueryData = {
+  userMetadata: UserMeta[]
+}
+
+type UserMetaQueryVariables = {
+  userId: string
+}
+
 export type AdminCreateUserInput = {
   name: string
   username: string
@@ -71,6 +89,20 @@ export const USER_GQL = gql`
     }
   }
 ` as TypedDocumentNode<UserQueryData, UserQueryVariables>
+
+export const USER_META_GQL = gql`
+  query UserMetadata($userId: ID!) {
+    userMetadata(user_id: $userId) {
+      id
+      user_id
+      meta_key
+      meta_value
+      position
+      created_at
+      updated_at
+    }
+  }
+` as TypedDocumentNode<UserMetaQueryData, UserMetaQueryVariables>
 
 export const CREATE_ADMIN_USER_GQL = gql`
   mutation CreateAdminUser($input: AdminCreateUserInput!) {
@@ -111,6 +143,21 @@ export function useUserQuery(userId: string | null | undefined) {
 
   return {
     user: data?.user ?? null,
+    loading,
+    error,
+    refetch,
+  }
+}
+
+export function useUserMeta(userId: string | null | undefined) {
+  const { data, loading, error, refetch } = useQuery(USER_META_GQL, {
+    variables: { userId: userId ?? "" },
+    skip: !userId,
+    fetchPolicy: "cache-and-network",
+  })
+
+  return {
+    list: data?.userMetadata ?? [],
     loading,
     error,
     refetch,

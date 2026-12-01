@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 import type { User } from "../../queries/useUsersQueries"
-import UserForm from "./UserForm"
+import UserForm from "./components/userForm/UserForm"
 
 const savedUser: User = {
   id: "user-1",
@@ -18,7 +18,7 @@ const savedUser: User = {
 describe("UserForm", () => {
   it("renders a read-only view with edit navigation and no password fields", () => {
     const markup = renderToStaticMarkup(
-      <UserForm mode="view" user={savedUser} isSubmitting={false} onSubmit={vi.fn()} onCancel={vi.fn()} onEdit={vi.fn()} />
+      <UserForm mode="view" user={savedUser} userMeta={[]} isSubmitting={false} onSubmit={vi.fn()} onCancel={vi.fn()} onEdit={vi.fn()} />
     )
 
     expect(markup).toContain("Pat Smith")
@@ -29,7 +29,7 @@ describe("UserForm", () => {
 
   it("renders empty profile and password fields in create mode", () => {
     const markup = renderToStaticMarkup(
-      <UserForm mode="create" user={null} isSubmitting={false} onSubmit={vi.fn()} onCancel={vi.fn()} />
+      <UserForm mode="create" user={null} userMeta={[]} isSubmitting={false} onSubmit={vi.fn()} onCancel={vi.fn()} />
     )
 
     expect(markup).toContain('name="name"')
@@ -42,7 +42,7 @@ describe("UserForm", () => {
 
   it("seeds edit fields from the loaded user and does not show password fields", () => {
     const markup = renderToStaticMarkup(
-      <UserForm mode="edit" user={savedUser} isSubmitting={false} onSubmit={vi.fn()} onCancel={vi.fn()} />
+      <UserForm mode="edit" user={savedUser} userMeta={[]} isSubmitting={false} onSubmit={vi.fn()} onCancel={vi.fn()} />
     )
 
     expect(markup).toContain('value="Pat Smith"')

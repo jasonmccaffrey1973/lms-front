@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom"
 import type { AdminCreateUserInput, AdminUpdateUserInput } from "../../queries/useUsersQueries"
-import UserForm from "./UserForm"
+import UserForm from "./components/userForm/UserForm"
 import type { UserFormMode } from "./user.types"
 import useUser from "./useUser"
 
@@ -11,7 +11,7 @@ type UserPageProps = {
 const User = ({ mode }: UserPageProps) => {
   const { userId } = useParams()
   const navigate = useNavigate()
-  const { user, loading, error, createUser, updateUser, isSubmitting } = useUser({
+  const { user, loading, error, createUser, updateUser, userMeta, isSubmitting } = useUser({
     userId: mode === "create" ? undefined : userId,
   })
 
@@ -44,6 +44,7 @@ const User = ({ mode }: UserPageProps) => {
       key={mode === "create" ? "create" : `${userId}-${mode}`}
       mode={mode}
       user={mode === "create" ? null : user}
+      userMeta={userMeta}
       isSubmitting={isSubmitting}
       onSubmit={handleSubmit}
       onCancel={() => navigate(mode === "edit" && userId ? `/admin/user/${userId}` : "/admin/users")}

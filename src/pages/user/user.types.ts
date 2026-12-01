@@ -1,4 +1,5 @@
 import type { User } from "../../queries/useUsersQueries"
+import type { UserMeta } from "../../queries/useUsersQueries"
 import type { AdminCreateUserInput, AdminUpdateUserInput } from "../../queries/useUsersQueries"
 
 type UserFormMode = "view" | "edit" | "create"
@@ -14,6 +15,7 @@ type UserFormValues = {
 type UserFormProps = {
   mode: UserFormMode
   user: User | null
+  userMeta: UserMeta[]
   isSubmitting: boolean
   onSubmit: (values: AdminCreateUserInput | AdminUpdateUserInput) => Promise<void>
   onCancel: () => void
@@ -50,6 +52,19 @@ type UseUserFormProps = {
   onSubmit: (values: AdminCreateUserInput | AdminUpdateUserInput) => Promise<void>
 }
 
+type UserFormField = keyof import("./user.types").UserFormValues
 
-export type { UserFormMode, UserFormValues, UserFormProps, UserProfileField, UseUserFormProps }
+type UserFormFieldConfig = {
+  label: string
+  type: "text" | "email" | "password"
+  placeholder: string
+  required: boolean
+  autoComplete: string
+  minLength?: number
+  maxLength?: number
+  pattern?: string
+}
+
+
+export type { UserFormMode, UserFormValues, UserFormProps, UserProfileField, UseUserFormProps, UserFormFieldConfig, UserFormField }
 export { USER_PROFILE_FIELDS }

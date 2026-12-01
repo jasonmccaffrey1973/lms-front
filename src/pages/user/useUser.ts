@@ -3,11 +3,14 @@ import {
   CREATE_ADMIN_USER_GQL,
   UPDATE_ADMIN_USER_GQL,
   useUserQuery,
+  useUserMeta,
 } from "../../queries/useUsersQueries"
 import type { AdminCreateUserInput, AdminUpdateUserInput } from "../../queries/useUsersQueries"
 
 const useUser = ({ userId }: { userId?: string }) => {
+
   const query = useUserQuery(userId)
+  const metaQuery = useUserMeta(userId)
   const [createMutation, { loading: isCreating }] = useMutation(CREATE_ADMIN_USER_GQL)
   const [updateMutation, { loading: isUpdating }] = useMutation(UPDATE_ADMIN_USER_GQL)
 
@@ -24,6 +27,8 @@ const useUser = ({ userId }: { userId?: string }) => {
     return response.data.updateAdminUser
   }
 
+
+
   return {
     user: query.user,
     loading: query.loading,
@@ -31,6 +36,9 @@ const useUser = ({ userId }: { userId?: string }) => {
     refetch: query.refetch,
     createUser,
     updateUser,
+    userMeta: metaQuery.list,
+    userMetaLoading: metaQuery.loading,
+    userMetaError: metaQuery.error,
     isSubmitting: isCreating || isUpdating,
   }
 }

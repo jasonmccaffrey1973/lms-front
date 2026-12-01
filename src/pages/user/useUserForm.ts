@@ -1,6 +1,7 @@
 import { useState } from "react"
 import type { FormEvent } from "react"
 import type { UserFormValues, UseUserFormProps } from "./user.types"
+import { USER_FORM_TABS } from "./user.constants"
 
 
 const useUserForm = ({ mode, user, onSubmit }: UseUserFormProps) => {
@@ -62,6 +63,12 @@ const useUserForm = ({ mode, user, onSubmit }: UseUserFormProps) => {
 
     const title = getTitle()
 
+    const [activeFormTab, setActiveFormTab] = useState(Object.keys(USER_FORM_TABS)[0])
+
+    const switchFormTab = (tab: string) => {
+        setActiveFormTab(tab)
+    }
+
     return {
         values,
         setValue,
@@ -69,6 +76,8 @@ const useUserForm = ({ mode, user, onSubmit }: UseUserFormProps) => {
         isViewMode,
         handleSubmit,
         title,
+        activeFormTab,
+        switchFormTab,
     }
 }
 

@@ -1,15 +1,4 @@
-export type UserFormField = keyof import("./user.types").UserFormValues
-
-type UserFormFieldConfig = {
-  label: string
-  type: "text" | "email" | "password"
-  placeholder: string
-  required: boolean
-  autoComplete: string
-  minLength?: number
-  maxLength?: number
-  pattern?: string
-}
+import type { UserFormField, UserFormFieldConfig } from "./user.types"
 
 const USER_FORM_FIELDS: Record<UserFormField, UserFormFieldConfig> = {
   name: {
@@ -56,4 +45,13 @@ const USER_FORM_FIELDS: Record<UserFormField, UserFormFieldConfig> = {
   },
 }
 
-export { USER_FORM_FIELDS }
+const USER_FORM_TABS = {
+  LOGIN: {
+    label: "Login Information"
+  },
+  CONTACT: {
+    label: "Contact Information"
+  }
+}
+
+export { USER_FORM_FIELDS, USER_FORM_TABS }
