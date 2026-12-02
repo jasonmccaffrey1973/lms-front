@@ -28,6 +28,28 @@ export type User = {
   created_at: string
   updated_at: string
   activities: UserActivity[]
+  roles: Role[]
+  roleOverrides: UserRoleOverride[]
+}
+
+export type Role = {
+  id: string
+  key: string
+  label: string
+  description: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type UserRoleOverride = {
+  id: string
+  user_id: string
+  permission_key: string
+  is_allowed: boolean
+  reason: string | null
+  created_by_user_id: string | null
+  created_at: string
+  updated_at: string
 }
 
 type UserQueryData = {
@@ -56,6 +78,10 @@ type UserMetaQueryVariables = {
   userId: string
 }
 
+type RolesQueryData = {
+  roles: Role[]
+}
+
 export type AdminCreateUserInput = {
   name: string
   username: string
@@ -74,6 +100,39 @@ type CreateAdminUserData = { createAdminUser: User }
 type CreateAdminUserVariables = { input: AdminCreateUserInput }
 type UpdateAdminUserData = { updateAdminUser: User }
 type UpdateAdminUserVariables = { id: string; input: AdminUpdateUserInput }
+type CreateUserMetaData = { createUserMeta: UserMeta }
+type CreateUserMetaVariables = { input: CreateUserMetaInput }
+type UpdateUserMetaData = { updateUserMeta: UserMeta }
+type UpdateUserMetaVariables = { id: string; input: UpdateUserMetaInput }
+type DeleteUserMetaData = { deleteUserMeta: boolean }
+type DeleteUserMetaVariables = { id: string }
+
+type UpsertUserRolesData = { upsertUserRoles: Role[] }
+type UpsertUserRolesVariables = { user_id: string; role_ids: string[] }
+type UpsertUserRoleOverrideData = { upsertUserRoleOverride: UserRoleOverride }
+type UpsertUserRoleOverrideVariables = { input: UpsertUserRoleOverrideInput }
+type DeleteUserRoleOverrideData = { deleteUserRoleOverride: boolean }
+type DeleteUserRoleOverrideVariables = { id: string }
+
+export type CreateUserMetaInput = {
+  user_id: string
+  meta_key: string
+  meta_value: unknown
+  position?: number
+}
+
+export type UpdateUserMetaInput = {
+  meta_key?: string
+  meta_value?: unknown
+  position?: number
+}
+
+export type UpsertUserRoleOverrideInput = {
+  user_id: string
+  permission_key: string
+  is_allowed: boolean
+  reason?: string
+}
 
 export const USER_GQL = gql`
   query User($id: ID!) {
@@ -86,6 +145,32 @@ export const USER_GQL = gql`
       two_factor_confirmed_at
       created_at
       updated_at
+      activities {
+        id
+        activity_type
+        path
+        method
+        response_status
+        created_at
+      }
+      roles {
+        id
+        key
+        label
+        description
+        created_at
+        updated_at
+      }
+      roleOverrides {
+        id
+        user_id
+        permission_key
+        is_allowed
+        reason
+        created_by_user_id
+        created_at
+        updated_at
+      }
     }
   }
 ` as TypedDocumentNode<UserQueryData, UserQueryVariables>
@@ -134,15 +219,96 @@ export const UPDATE_ADMIN_USER_GQL = gql`
   }
 ` as TypedDocumentNode<UpdateAdminUserData, UpdateAdminUserVariables>
 
+export const ROLES_GQL = gql`
+  query Roles {
+    roles {
+      id
+      key
+      label
+      description
+      created_at
+      updated_at
+    }
+  }
+` as TypedDocumentNode<RolesQueryData>
+
+export const CREATE_USER_META_GQL = gql`
+  mutation CreateUserMeta($input: CreateUserMetaInput!) {
+    createUserMeta(input: $input) {
+      id
+      user_id
+      meta_key
+      meta_value
+      position
+      created_at
+      updated_at
+    }
+  }
+` as TypedDocumentNode<CreateUserMetaData, CreateUserMetaVariables>
+
+export const UPDATE_USER_META_GQL = gql`
+  mutation UpdateUserMeta($id: ID!, $input: UpdateUserMetaInput!) {
+    updateUserMeta(id: $id, input: $input) {
+      id
+      user_id
+      meta_key
+      meta_value
+      position
+      created_at
+      updated_at
+    }
+  }
+` as TypedDocumentNode<UpdateUserMetaData, UpdateUserMetaVariables>
+
+export const DELETE_USER_META_GQL = gql`
+  mutation DeleteUserMeta($id: ID!) {
+    deleteUserMeta(id: $id)
+  }
+` as TypedDocumentNode<DeleteUserMetaData, DeleteUserMetaVariables>
+
+export const UPSERT_USER_ROLES_GQL = gql`
+  mutation UpsertUserRoles($user_id: ID!, $role_ids: [ID!]!) {
+    upsertUserRoles(user_id: $user_id, role_ids: $role_ids) {
+      id
+      key
+      label
+      description
+      created_at
+      updated_at
+    }
+  }
+` as TypedDocumentNode<UpsertUserRolesData, UpsertUserRolesVariables>
+
+export const UPSERT_USER_ROLE_OVERRIDE_GQL = gql`
+  mutation UpsertUserRoleOverride($input: UpsertUserRoleOverrideInput!) {
+    upsertUserRoleOverride(input: $input) {
+      id
+      user_id
+      permission_key
+      is_allowed
+      reason
+      created_by_user_id
+      created_at
+      updated_at
+    }
+  }
+` as TypedDocumentNode<UpsertUserRoleOverrideData, UpsertUserRoleOverrideVariables>
+
+export const DELETE_USER_ROLE_OVERRIDE_GQL = gql`
+  mutation DeleteUserRoleOverride($id: ID!) {
+    deleteUserRoleOverride(id: $id)
+  }
+` as TypedDocumentNode<DeleteUserRoleOverrideData, DeleteUserRoleOverrideVariables>
+
 export function useUserQuery(userId: string | null | undefined) {
-  const { data, loading, error, refetch } = useQuery(USER_GQL, {
+  const { data, previousData, loading, error, refetch } = useQuery(USER_GQL, {
     variables: { id: userId ?? "" },
     skip: !userId,
     fetchPolicy: "cache-and-network",
   })
 
   return {
-    user: data?.user ?? null,
+    user: data?.user ?? previousData?.user ?? null,
     loading,
     error,
     refetch,
@@ -150,14 +316,27 @@ export function useUserQuery(userId: string | null | undefined) {
 }
 
 export function useUserMeta(userId: string | null | undefined) {
-  const { data, loading, error, refetch } = useQuery(USER_META_GQL, {
+  const { data, previousData, loading, error, refetch } = useQuery(USER_META_GQL, {
     variables: { userId: userId ?? "" },
     skip: !userId,
     fetchPolicy: "cache-and-network",
   })
 
   return {
-    list: data?.userMetadata ?? [],
+    list: data?.userMetadata ?? previousData?.userMetadata ?? [],
+    loading,
+    error,
+    refetch,
+  }
+}
+
+export function useRolesQuery() {
+  const { data, loading, error, refetch } = useQuery(ROLES_GQL, {
+    fetchPolicy: "cache-and-network",
+  })
+
+  return {
+    roles: data?.roles ?? [],
     loading,
     error,
     refetch,

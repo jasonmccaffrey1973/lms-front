@@ -1,91 +1,175 @@
 import Button from "../../../../sharedComponents/Button/Button"
-import { USER_FORM_TABS, USER_FORM_FIELDS } from "../../user.constants"
+import { USER_FORM_TAB_KEYS, USER_FORM_TABS } from "../../user.constants"
 import useUserForm from "../../useUserForm"
-import type { UserFormProps } from "../../user.types"
+import type { UserFormProps, UserFormTab } from "../../user.types"
 import { StyledUserForm } from "../../user.styles"
 import Render from "../../../../sharedComponents/Render"
-// import UserMetaForm from "./UserMetaForm"
+import LoginInformationForm from "./LoginInformationForm"
+import ProfileContactSection from "./sections/ProfileContactSection"
+import AccountStatusSection from "./sections/AccountStatusSection"
+import ActivityAuditSection from "./sections/ActivityAuditSection"
+import AdminNotesSection from "./sections/AdminNotesSection"
+import SecuritySection from "./sections/SecuritySection"
+import UserEditSidebar from "./UserEditSidebar"
 
-const UserTypeItem = ({label, selected, onChange}: {label: string, selected: boolean, onChange: (value: string) => void}) => (
+const UserTypeItem = ({
+  label,
+  selected,
+  disabled,
+  onChange,
+}: {
+  label: string
+  selected: boolean
+  disabled: boolean
+  onChange: () => void
+}) => (
   <li className="user-selector-item">
     <Button
       type="button"
       color= "transparent"
-      onClick={onChange.bind(null, label)}
+      disabled={disabled}
+      onClick={onChange}
       aria-selected={selected}
+      aria-disabled={disabled}
     >
       {label}
     </Button>
   </li>
 )
 
-const UserForm = ({ mode, user, isSubmitting, onSubmit, onCancel, onEdit }: UserFormProps) => {
+const UserForm = ({
+  mode,
+  user,
+  userMeta,
+  roles,
+  isSubmitting,
+  onSubmit,
+  onUpsertUserRoleOverride,
+  onDeleteUserRoleOverride,
+  selectedUsersForEdit = [],
+  activeSelectedUserId,
+  onSelectEditUser,
+  onCancel,
+  onEdit,
+}: UserFormProps) => {
   const { values, setValue, submitError, isViewMode, handleSubmit, title, activeFormTab, switchFormTab } = useUserForm({ mode, user, onSubmit })
-  const fields = Object.keys(USER_FORM_FIELDS) as Array<keyof typeof USER_FORM_FIELDS>
-  
+  const formTabs = Object.keys(USER_FORM_TABS) as UserFormTab[]
+  const isCreateMode = mode === "create"
+  const activeTabIndex = formTabs.indexOf(activeFormTab)
+  const hasPreviousTab = activeTabIndex > 0
+  const hasNextTab = activeTabIndex >= 0 && activeTabIndex < formTabs.length - 1
+  const showEditSidebar = mode === "edit" && selectedUsersForEdit.length > 1 && Boolean(onSelectEditUser)
+
+  const goToPreviousTab = () => {
+    if (!hasPreviousTab) return
+    switchFormTab(formTabs[activeTabIndex - 1])
+  }
+
+  const goToNextTab = () => {
+    if (!hasNextTab) return
+    switchFormTab(formTabs[activeTabIndex + 1])
+  }
 
   return (
     <StyledUserForm>
       <form onSubmit={handleSubmit} autoComplete="off">
         <div className="user-form-header"><h2 className="title">{title}</h2></div>
           <div className="user-form-body">
-            <div className="add-user-form">
-              {fields.map((key) => {
-                const { label, type, placeholder, required, minLength, maxLength, pattern } = USER_FORM_FIELDS[key]
-                const isPasswordField = key === "password" || key === "password_confirmation"
-
-                if (isPasswordField && mode !== "create") return null
-
-                return (
-                  <div key={key} className={`form-group form-group-${key}`}>
-                    <label htmlFor={key}>{label}</label>
-                    <input
-                      id={key}
-                      name={key}
-                      type={type}
-                      placeholder={placeholder}
-                      autoComplete={key === "password" || key === "password_confirmation" ? "new-password" : "off"}
-                      minLength={minLength}
-                      maxLength={maxLength}
-                      pattern={pattern}
-                      required={required && (mode !== "edit" || !isPasswordField)}
-                      value={values[key]}
-                      onChange={(e) => setValue(key, e.target.value)}
-                      readOnly={isViewMode}
-                    />
-                  </div>
-                )
-              })}
-              {submitError ? <p className="user-form-error" role="alert">{submitError}</p> : null}
-          </div>
-          <ul className="user-data-selector">
-
-            {Object.entries(USER_FORM_TABS).map(([key, { label }]) => (
-              <UserTypeItem
-                key={key}
-                label={label}
-                selected={activeFormTab === key}
-                onChange={() => switchFormTab(key)}
-                
+            <ul className="user-data-selector">
+              {formTabs.map((key) => (
+                <UserTypeItem
+                  key={key}
+                  label={USER_FORM_TABS[key].label}
+                  selected={activeFormTab === key}
+                  disabled={isCreateMode && key !== USER_FORM_TAB_KEYS.LOGIN_INFORMATION}
+                  onChange={() => switchFormTab(key)}
+                  
+                />
+              ))}
+            </ul>
+            <Render if={activeFormTab === USER_FORM_TAB_KEYS.LOGIN_INFORMATION}>
+              <LoginInformationForm
+                values={values}
+                setValue={setValue as (key: string, value: string) => void}
+                submitError={submitError}
+                isViewMode={isViewMode}
+                mode={mode}
               />
-            ))}
-          </ul>
-        </div>
-        <div className="user-form-footer user-form-actions">
-          <Render if={mode === "view"}>
-            <>
-              {onEdit ? <Button type="button" color="primary" onClick={onEdit}>Edit User</Button> : null}
-              <Button type="button" color="transparent" onClick={onCancel}>Back to Users</Button>
-            </>
+            </Render>
+            <Render if={activeFormTab === USER_FORM_TAB_KEYS.PROFILE_CONTACT}>
+              {mode === "create" ? (
+                <p className="grid-state">Profile/contact fields can be configured after the user is created.</p>
+              ) : (
+                <ProfileContactSection userMeta={userMeta} isViewMode={isViewMode} />
+              )}
+            </Render>
+            <Render if={activeFormTab === USER_FORM_TAB_KEYS.ACCOUNT_STATUS}>
+              {mode === "create" ? (
+                <p className="grid-state">Account status is available after creating the user.</p>
+              ) : (
+                <AccountStatusSection user={user} userMeta={userMeta} isViewMode={isViewMode} />
+              )}
+            </Render>
+            <Render if={activeFormTab === USER_FORM_TAB_KEYS.ACTIVITY_AUDIT}>
+              {mode === "create" ? <p className="grid-state">Activity appears after a user starts interacting with the system.</p> : <ActivityAuditSection user={user} />}
+            </Render>
+            <Render if={activeFormTab === USER_FORM_TAB_KEYS.ADMIN_NOTES}>
+              {mode === "create" ? (
+                <p className="grid-state">Admin notes can be added after the user is created.</p>
+              ) : (
+                <AdminNotesSection userMeta={userMeta} isViewMode={isViewMode} />
+              )}
+            </Render>
+            <Render if={activeFormTab === USER_FORM_TAB_KEYS.SECURITY}>
+              {mode === "create" ? (
+                <p className="grid-state">Security roles and overrides are available after user creation.</p>
+              ) : (
+                <SecuritySection
+                  user={user}
+                  roles={roles}
+                  isViewMode={isViewMode}
+                  onUpsertUserRoleOverride={onUpsertUserRoleOverride}
+                  onDeleteUserRoleOverride={onDeleteUserRoleOverride}
+                />
+              )}
+            </Render>
+          </div>
+          <Render if={showEditSidebar}>
+            <div className="user-form-sidebar">
+              <UserEditSidebar
+                selectedUsers={selectedUsersForEdit}
+                activeUserId={activeSelectedUserId}
+                onSelectUser={(selectedUserId) => onSelectEditUser?.(selectedUserId)}
+              />
+            </div>
           </Render>
-          <Render if={mode !== "view"}> 
-            <>
-              <Button type="submit" color="success" disabled={isSubmitting}>
-                {isSubmitting ? "Saving..." : mode === "create" ? "Create User" : "Save Changes"}
+        <div className="user-form-footer">
+          <Render if={!isCreateMode}>
+            <div className="user-form-navigation">
+              <Button type="button" color="primary" onClick={goToPreviousTab} disabled={!hasPreviousTab}>
+                Previous
               </Button>
-              <Button type="button" color="danger" onClick={onCancel} disabled={isSubmitting}>Cancel</Button>
-            </>
+              <Button type="button" color="primary" onClick={goToNextTab} disabled={!hasNextTab}>
+                Next
+              </Button>
+            </div>
           </Render>
+          <div className="user-form-actions">
+            <Render if={mode === "view"}>
+              <>
+                {onEdit ? <Button type="button" color="primary" onClick={onEdit}>Edit User</Button> : null}
+                <Button type="button" color="transparent" onClick={onCancel}>Back to Users</Button>
+              </>
+            </Render>
+            <Render if={mode !== "view"}> 
+              <>
+                <Button type="submit" color="success" disabled={isSubmitting}>
+                  {isSubmitting ? "Saving..." : mode === "create" ? "Create User" : "Save Changes"}
+                </Button>
+                <Button type="button" color="danger" onClick={onCancel} disabled={isSubmitting}>Cancel</Button>
+              </>
+            </Render>
+          </div>
         </div>
       </form>
     </StyledUserForm>

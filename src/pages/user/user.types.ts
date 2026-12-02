@@ -1,6 +1,7 @@
 import type { User } from "../../queries/useUsersQueries"
-import type { UserMeta } from "../../queries/useUsersQueries"
+import type { UserMeta, Role, UpsertUserRoleOverrideInput } from "../../queries/useUsersQueries"
 import type { AdminCreateUserInput, AdminUpdateUserInput } from "../../queries/useUsersQueries"
+import type { USER_FORM_TAB_KEYS } from "./user.constants"
 
 type UserFormMode = "view" | "edit" | "create"
 
@@ -12,14 +13,41 @@ type UserFormValues = {
   password_confirmation: string
 }
 
+type UserFormSubmitPayload = (AdminCreateUserInput | AdminUpdateUserInput) & {
+  profilePhone?: string
+  profileTimezone?: string
+  profileLocale?: string
+  profileCommunicationPreference?: string
+  accountIsActive?: boolean
+  accountSuspensionReason?: string
+  adminNotes?: string
+  roleIds?: string[]
+}
+
 type UserFormProps = {
   mode: UserFormMode
   user: User | null
   userMeta: UserMeta[]
+  roles: Role[]
+  selectedUsersForEdit?: MultiEditSelectedUser[]
+  activeSelectedUserId?: string
   isSubmitting: boolean
-  onSubmit: (values: AdminCreateUserInput | AdminUpdateUserInput) => Promise<void>
+  onSubmit: (values: UserFormSubmitPayload) => Promise<void>
+  onUpsertUserRoleOverride: (input: Omit<UpsertUserRoleOverrideInput, "user_id">) => Promise<unknown>
+  onDeleteUserRoleOverride: (id: string) => Promise<boolean>
+  onSelectEditUser?: (userId: string) => void
   onCancel: () => void
   onEdit?: () => void
+}
+
+type MultiEditSelectedUser = {
+  id: string
+  name: string
+  email: string
+}
+
+type MultiEditNavigationState = {
+  selectedUsers: MultiEditSelectedUser[]
 }
 
 type UserProfileField = {
@@ -49,7 +77,7 @@ const USER_PROFILE_FIELDS: UserProfileField[] = [
 type UseUserFormProps = {
   mode: UserFormMode
   user: { name: string; username: string | null; email: string } | null
-  onSubmit: (values: AdminCreateUserInput | AdminUpdateUserInput) => Promise<void>
+  onSubmit: (values: UserFormSubmitPayload) => Promise<void>
 }
 
 type UserFormField = keyof import("./user.types").UserFormValues
@@ -64,7 +92,29 @@ type UserFormFieldConfig = {
   maxLength?: number
   pattern?: string
 }
+interface LoginInformationFormProps {
+  values: Record<string, string>
+  setValue: (key: string, value: string) => void
+  submitError: string | null
+  isViewMode: boolean
+  mode: "create" | "edit" | "view"
+}
+
+type UserFormTab = (typeof USER_FORM_TAB_KEYS)[keyof typeof USER_FORM_TAB_KEYS]
 
 
-export type { UserFormMode, UserFormValues, UserFormProps, UserProfileField, UseUserFormProps, UserFormFieldConfig, UserFormField }
+export type {
+  UserFormMode,
+  UserFormValues,
+  UserFormProps,
+  UserProfileField,
+  UseUserFormProps,
+  UserFormFieldConfig,
+  UserFormField,
+  LoginInformationFormProps,
+  UserFormTab,
+  MultiEditSelectedUser,
+  MultiEditNavigationState,
+  UserFormSubmitPayload,
+}
 export { USER_PROFILE_FIELDS }

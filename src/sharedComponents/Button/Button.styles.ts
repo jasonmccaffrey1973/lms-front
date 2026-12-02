@@ -115,8 +115,10 @@ const StyledButton = styled.button<StyledButtonProps>`
 
     /* Disabled State */
     &:disabled {
-        background-color: hsl(0 0% 75% / 1);
-        color: hsl(0 0% 45% / 1);
+        background-color: color-mix(in srgb, var(--_button-background), var(--app-surface) 80%);
+        border-color: color-mix(in srgb, var(--_button-border), var(--app-border) 70%);
+        color: color-mix(in srgb, var(--_button-text), var(--app-text-muted) 70%);
+        opacity: 0.72;
         cursor: not-allowed;
         box-shadow: none;
         transform: none;

@@ -45,13 +45,25 @@ const USER_FORM_FIELDS: Record<UserFormField, UserFormFieldConfig> = {
   },
 }
 
+const USER_FORM_TAB_KEYS = {
+  LOGIN_INFORMATION: "LOGIN_INFORMATION",
+  PROFILE_CONTACT: "PROFILE_CONTACT",
+  ACCOUNT_STATUS: "ACCOUNT_STATUS",
+  ACTIVITY_AUDIT: "ACTIVITY_AUDIT",
+  ADMIN_NOTES: "ADMIN_NOTES",
+  SECURITY: "SECURITY",
+} as const
+
+
 const USER_FORM_TABS = {
-  LOGIN: {
+  [USER_FORM_TAB_KEYS.LOGIN_INFORMATION]: {
     label: "Login Information"
   },
-  CONTACT: {
-    label: "Contact Information"
-  }
+  [USER_FORM_TAB_KEYS.PROFILE_CONTACT]: { label: "Profile & Contact" },
+  [USER_FORM_TAB_KEYS.ACCOUNT_STATUS]: { label: "Account Status" },
+  [USER_FORM_TAB_KEYS.ACTIVITY_AUDIT]: { label: "Activity & Audit" },
+  [USER_FORM_TAB_KEYS.ADMIN_NOTES]: { label: "Admin Notes" },
+  [USER_FORM_TAB_KEYS.SECURITY]: { label: "Security" },
 }
 
-export { USER_FORM_FIELDS, USER_FORM_TABS }
+export { USER_FORM_FIELDS, USER_FORM_TAB_KEYS, USER_FORM_TABS }

@@ -79,7 +79,7 @@ const PageTemplate = ({ children }: PageTemplateProps) => {
                         {rightSidebarComponent}
                     </div>
                 </section>
-                <Footer />
+                {/* <Footer /> */}
             </StyledPageTemplate>
         </PageTemplateContext.Provider>
     )

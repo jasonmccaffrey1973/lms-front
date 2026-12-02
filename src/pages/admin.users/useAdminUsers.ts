@@ -1,5 +1,6 @@
 import { useApolloClient } from "@apollo/client/react"
 import { useCallback, useMemo, useRef } from "react"
+import { useNavigate } from "react-router-dom"
 import type { DataGridColumn, DataGridFacetOptionsPage, DataGridFetchFacetOptions, DataGridFetchPage, DataGridFilter, DataGridFooterAction, DataGridSort, SortDirection } from "../../sharedComponents/DataGrid/dataGrid.types"
 import { DATA_GRID_FACETS_QUERY } from "../../sharedComponents/DataGrid/dataQueries/dataGridFacets.query"
 import {
@@ -8,6 +9,7 @@ import {
 } from "../../sharedComponents/DataGrid/dataQueries/users.query"
 import { DATAGRID_COLUMNS } from "./adminUsers.constants"
 import type { UserDataGridRow, UsersQueryVars } from "./adminUsers.types"
+import type { MultiEditNavigationState } from "../user/user.types"
 
 /** ========================================================================
  *  Hook for managing admin users data grid, including fetching pages and 
@@ -30,6 +32,7 @@ const mapSort = (sort: DataGridSort | null) => {
 
 const useAdminUsers = () => {
   const apolloClient = useApolloClient()
+  const navigate = useNavigate()
   const pendingFacetRequests = useRef<Array<{
     field: string
     search: string
@@ -183,7 +186,21 @@ const useAdminUsers = () => {
         label: "Edit",
         isVisible: (selectedRows) => selectedRows.length > 0,
         onClick: (selectedRows) => {
-          console.log("Edit users", selectedRows)
+          if (selectedRows.length === 0) {
+            return
+          }
+
+          const selectedUsers: MultiEditNavigationState["selectedUsers"] = selectedRows.map((row) => ({
+            id: row.id,
+            name: row.name,
+            email: row.email,
+          }))
+
+          navigate(`/admin/user/${selectedRows[0].id}/edit`, {
+            state: {
+              selectedUsers,
+            } satisfies MultiEditNavigationState,
+          })
         },
         svg: 'edit'
       },
@@ -197,7 +214,7 @@ const useAdminUsers = () => {
         svg: 'trash'
       },
     ],
-    []
+    [navigate]
   )
 
 
