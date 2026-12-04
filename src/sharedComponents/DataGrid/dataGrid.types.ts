@@ -99,6 +99,7 @@ interface UseDataGridProps<TData> {
   selectionMode?: DataGridSelectionMode
   enableColumnVisibilityToggle?: boolean
   onNewRecord?: (params: { type?: string }) => void
+  refreshKey?: number | string
 }
 
 interface DataGridProps<TData extends Record<string, unknown>> extends UseDataGridProps<TData> {

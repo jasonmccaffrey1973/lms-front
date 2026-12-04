@@ -22,6 +22,7 @@ const DataGrid = <TData extends Record<string, unknown>,>({
   enableColumnVisibilityToggle,
   onNewRecord,
   footerActions,
+  refreshKey,
 }: DataGridProps<TData>) => {
   const {
     searchValue,
@@ -66,6 +67,7 @@ const DataGrid = <TData extends Record<string, unknown>,>({
     enableColumnVisibilityToggle,
     onNewRecord,
     footerActions,
+    refreshKey,
   })
 
   const gridBodyRef = useRef<HTMLDivElement | null>(null)

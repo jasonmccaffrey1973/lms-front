@@ -100,6 +100,8 @@ type CreateAdminUserData = { createAdminUser: User }
 type CreateAdminUserVariables = { input: AdminCreateUserInput }
 type UpdateAdminUserData = { updateAdminUser: User }
 type UpdateAdminUserVariables = { id: string; input: AdminUpdateUserInput }
+type DeleteAdminUsersData = { deleteAdminUsers: { success: boolean; deletedCount: number } }
+type DeleteAdminUsersVariables = { ids: string[] }
 type CreateUserMetaData = { createUserMeta: UserMeta }
 type CreateUserMetaVariables = { input: CreateUserMetaInput }
 type UpdateUserMetaData = { updateUserMeta: UserMeta }
@@ -218,6 +220,15 @@ export const UPDATE_ADMIN_USER_GQL = gql`
     }
   }
 ` as TypedDocumentNode<UpdateAdminUserData, UpdateAdminUserVariables>
+
+export const DELETE_ADMIN_USERS_GQL = gql`
+  mutation DeleteAdminUsers($ids: [ID!]!) {
+    deleteAdminUsers(ids: $ids) {
+      success
+      deletedCount
+    }
+  }
+` as TypedDocumentNode<DeleteAdminUsersData, DeleteAdminUsersVariables>
 
 export const ROLES_GQL = gql`
   query Roles {

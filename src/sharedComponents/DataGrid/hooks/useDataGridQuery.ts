@@ -8,6 +8,7 @@ type UseDataGridQueryProps<TData> = {
   filters: DataGridFilter[]
   sort: DataGridSort | null
   fetchPage?: DataGridFetchPage<TData>
+  refreshKey?: number | string
 }
 
 const useDataGridQuery = <TData,>({
@@ -17,6 +18,7 @@ const useDataGridQuery = <TData,>({
   filters,
   sort,
   fetchPage,
+  refreshKey,
 }: UseDataGridQueryProps<TData>) => {
   const [rows, setRows] = useState<TData[]>(initialData)
   const [loading, setLoading] = useState(false)
@@ -76,7 +78,7 @@ const useDataGridQuery = <TData,>({
     return () => {
       isCancelled = true
     }
-  }, [fetchPage, pageSize, search, filterKey, filters, sortKey, sort])
+  }, [fetchPage, pageSize, search, filterKey, filters, sortKey, sort, refreshKey])
 
   const loadNextPage = useCallback(async () => {
     if (!fetchPage || loading || !hasNextPage) {

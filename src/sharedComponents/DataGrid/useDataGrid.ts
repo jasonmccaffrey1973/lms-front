@@ -20,6 +20,7 @@ const useDataGrid = <TData extends Record<string, unknown>,>({
   enableColumnVisibilityToggle = false,
   onNewRecord,
   footerActions = [],
+  refreshKey,
 }: DataGridProps<TData>) => {
   const { setRightSidebarContent, openRightSideBar } = useRightSidebar()
   const {
@@ -46,6 +47,7 @@ const useDataGrid = <TData extends Record<string, unknown>,>({
     pageSize,
     fetchPage,
     filterableFields,
+    refreshKey,
   })
 
   const resolvedColumns = useMemo(() => {
@@ -109,6 +111,12 @@ const useDataGrid = <TData extends Record<string, unknown>,>({
   )
 
   const [selectedRowIds, setSelectedRowIds] = useState<Set<RowId>>(() => new Set())
+
+  useEffect(() => {
+    if (refreshKey !== undefined) {
+      setSelectedRowIds(new Set())
+    }
+  }, [refreshKey])
 
   const selectedRows = useMemo(
     () => rows.filter((row, index) => selectedRowIds.has(resolveRowId(row, index))),

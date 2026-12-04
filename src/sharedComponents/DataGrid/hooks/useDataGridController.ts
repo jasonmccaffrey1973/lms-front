@@ -11,6 +11,7 @@ const useDataGridController = <TData extends Record<string, unknown>,>({
   pageSize = 50,
   fetchPage,
   filterableFields = [],
+  refreshKey,
 }: UseDataGridProps<TData>) => {
   const [searchValue, setSearchValue] = useState("")
   const [debouncedSearchValue, setDebouncedSearchValue] = useState("")
@@ -25,6 +26,7 @@ const useDataGridController = <TData extends Record<string, unknown>,>({
     filters,
     sort,
     fetchPage,
+    refreshKey,
   })
 
   useEffect(() => {

@@ -1,6 +1,8 @@
-import { useApolloClient } from "@apollo/client/react"
-import { useCallback, useMemo, useRef } from "react"
+import { useApolloClient, useMutation } from "@apollo/client/react"
+import { useCallback, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
+import { DELETE_ADMIN_USERS_GQL } from "../../queries/useUsersQueries"
+import useDialog from "../../sharedComponents/dialog/useDialog"
 import type { DataGridColumn, DataGridFacetOptionsPage, DataGridFetchFacetOptions, DataGridFetchPage, DataGridFilter, DataGridFooterAction, DataGridSort, SortDirection } from "../../sharedComponents/DataGrid/dataGrid.types"
 import { DATA_GRID_FACETS_QUERY } from "../../sharedComponents/DataGrid/dataQueries/dataGridFacets.query"
 import {
@@ -33,6 +35,11 @@ const mapSort = (sort: DataGridSort | null) => {
 const useAdminUsers = () => {
   const apolloClient = useApolloClient()
   const navigate = useNavigate()
+  const deleteDialogRef = useRef<HTMLDialogElement | null>(null)
+  const deleteDialogControls = useDialog({ ref: deleteDialogRef })
+  const [usersToDelete, setUsersToDelete] = useState<UserDataGridRow[]>([])
+  const [refreshKey, setRefreshKey] = useState(0)
+  const [deleteAdminUsersMutation] = useMutation(DELETE_ADMIN_USERS_GQL)
   const pendingFacetRequests = useRef<Array<{
     field: string
     search: string
@@ -209,13 +216,26 @@ const useAdminUsers = () => {
         label: "Delete",
         isVisible: (selectedRows) => selectedRows.length > 0,
         onClick: (selectedRows) => {
-          console.log("Delete users", selectedRows)
+          if (selectedRows.length === 0) {
+            return
+          }
+          setUsersToDelete(selectedRows)
+          deleteDialogControls.openDialog()
         },
         svg: 'trash'
       },
     ],
-    [navigate]
+    [deleteDialogControls, navigate]
   )
+
+  const deleteUsers = useCallback(async (ids: UserDataGridRow["id"][]) => {
+    const response = await deleteAdminUsersMutation({ variables: { ids } })
+    if (!response.data?.deleteAdminUsers.success) {
+      throw new Error("Unable to delete the selected users.")
+    }
+    setUsersToDelete([])
+    setRefreshKey((prev) => prev + 1)
+  }, [deleteAdminUsersMutation])
 
 
   return {
@@ -223,6 +243,11 @@ const useAdminUsers = () => {
     fetchFacetOptions,
     columns,
     footerActions,
+    refreshKey,
+    deleteDialogRef,
+    deleteDialogControls,
+    usersToDelete,
+    deleteUsers,
   }
 }
 
