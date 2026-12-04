@@ -90,8 +90,10 @@ const UserMerge = () => {
             </div>
         </div>
         <div className="merge-body">
-            <Render if={loading}>
-                <p role="status">Loading user details...</p>
+            <Render if={loading && selectedUsers.length > 1 && selectedUsers.length < 9}>
+                <div className="merge-center">
+                    <p role="status">Loading user details...</p>
+                </div>
             </Render>
 
             <Render if={Boolean(loadError)}>
@@ -99,12 +101,24 @@ const UserMerge = () => {
             </Render>          
             
             <Render if={selectedUsers.length < 2}>    
-                <Button type="button" color="primary" onClick={handleCancel}>
-                    Back to Users
-                </Button>
+                <div className="merge-center">
+                    <p role="alert" className="merge-error">You must select at least 2 users to merge.</p>
+                    <Button type="button" color="transparent" onClick={handleCancel}>
+                        Back to Users
+                    </Button>
+                </div>
             </Render>
 
-            <Render if={selectedUsers.length >= 2}>
+            <Render if={selectedUsers.length >= 9}>
+                <div className="merge-center">
+                    <p role="alert" className="merge-error">You can only merge up to 8 users at a time.</p>
+                    <Button type="button" color="transparent" onClick={handleCancel}>
+                        Back to Users
+                    </Button>
+                </div>
+            </Render>
+
+            <Render if={selectedUsers.length > 1 && selectedUsers.length < 9}>
                 <Render if={!loading && !loadError && candidates.length >= 2}>
                     <div className="merge-accordion-wrapper">
                     <div className="merge-controls">
@@ -246,16 +260,7 @@ const UserMerge = () => {
             <Button type="button" color="success" onClick={handleMerge} disabled={isMerging}> {isMerging ? "Merging..." : "Merge Users"} </Button>
         </div>
     </StyledUserMerge>
-
-
-  )
-
-  
-
-
-     
-
-      
+  )      
 }
 
 export default UserMerge

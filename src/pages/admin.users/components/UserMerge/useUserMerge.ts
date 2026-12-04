@@ -233,7 +233,6 @@ const useUserMerge = () => {
 
   const [selectedUsers, setSelectedUsers] = useState<MultiEditSelectedUser[]>(initialSelectedUsers)
   const [candidates, setCandidates] = useState<MergeCandidateUser[]>([])
-  const [loading, setLoading] = useState(initialSelectedUsers.length >= 2)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [primaryUserId, setPrimaryUserId] = useState<string>(initialSelectedUsers[0]?.id ?? "")
   const [resolutions, setResolutions] = useState<Record<string, MergeResolutionChoice>>({})
@@ -249,18 +248,15 @@ const useUserMerge = () => {
   const [mergeMutation, { loading: isMerging }] = useMutation(MERGE_ADMIN_USERS_GQL)
 
   useEffect(() => {
-    if (selectedUsers.length < 2) {
-      setCandidates([])
-      setLoading(false)
-      return
-    }
+    if (selectedUsers.length < 2) return
+
+    const loadedIds = new Set(candidates.map((candidate) => candidate.user.id))
+    const usersToLoad = selectedUsers.filter((selected) => !loadedIds.has(selected.id))
+    if (usersToLoad.length === 0) return
 
     let cancelled = false
-    setLoading(true)
-    setLoadError(null)
-
     void Promise.all(
-      selectedUsers.map(async (selected) => {
+      usersToLoad.map(async (selected) => {
         const [userRes, metaRes] = await Promise.all([
           apolloClient.query({ query: USER_GQL, variables: { id: selected.id }, fetchPolicy: "network-only" }),
           apolloClient.query({ query: USER_META_GQL, variables: { userId: selected.id }, fetchPolicy: "network-only" }),
@@ -276,40 +272,44 @@ const useUserMerge = () => {
     )
       .then((loaded) => {
         if (cancelled) return
-        setCandidates(loaded)
-        const initialPrimaryId = loaded[0]?.user.id ?? ""
-        setPrimaryUserId(initialPrimaryId)
-        const initialComparisons = buildMergeComparisons(loaded, initialPrimaryId)
+        const candidatesById = new Map(candidates.map((candidate) => [candidate.user.id, candidate]))
+        loaded.forEach((candidate) => candidatesById.set(candidate.user.id, candidate))
+        const orderedCandidates = selectedUsers
+          .map((selected) => candidatesById.get(selected.id))
+          .filter((candidate): candidate is MergeCandidateUser => Boolean(candidate))
+        setCandidates((previous) => {
+          const next = new Map(previous.map((candidate) => [candidate.user.id, candidate]))
+          loaded.forEach((candidate) => next.set(candidate.user.id, candidate))
+          return [...next.values()]
+        })
+        setLoadError(null)
+        const nextPrimaryId = selectedUsers.some((selected) => selected.id === primaryUserId)
+          ? primaryUserId
+          : orderedCandidates[0]?.user.id ?? ""
+        setPrimaryUserId(nextPrimaryId)
         const defaults: Record<string, MergeResolutionChoice> = {}
-        initialComparisons.forEach((comparison) => {
+        buildMergeComparisons(orderedCandidates, nextPrimaryId).forEach((comparison) => {
           defaults[comparison.field.key] = comparison.defaultSource
         })
-        setResolutions(defaults)
+        setResolutions((previous) => ({ ...defaults, ...previous }))
       })
       .catch((error: unknown) => {
         if (cancelled) return
         setLoadError(error instanceof Error ? error.message : "Failed to load selected users.")
       })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
 
     return () => {
       cancelled = true
     }
-  }, [apolloClient, selectedUsers])
+  }, [apolloClient, candidates, primaryUserId, selectedUsers])
 
   useEffect(() => {
     const trimmed = addUserSearch.trim()
-    if (!trimmed) {
-      setSearchResults([])
-      setIsSearchingUsers(false)
-      return
-    }
+    if (!trimmed) return
 
     let cancelled = false
-    setIsSearchingUsers(true)
     const timer = window.setTimeout(() => {
+      setIsSearchingUsers(true)
       void apolloClient
         .query({
           query: USERS_CONNECTION_QUERY,
@@ -349,7 +349,13 @@ const useUserMerge = () => {
 
   const removeCandidateUser = (userId: string) => {
     const remaining = selectedUsers.filter((item) => item.id !== userId)
+    if (remaining.length < 2) {
+      navigate("/admin/users")
+      return
+    }
+
     setSelectedUsers(remaining)
+    setCandidates((previous) => previous.filter((candidate) => candidate.user.id !== userId))
 
     const nextPrimaryId = primaryUserId === userId ? (remaining[0]?.id ?? "") : primaryUserId
     if (primaryUserId === userId) {
@@ -421,8 +427,8 @@ const useUserMerge = () => {
 
   return {
     selectedUsers,
-    candidates,
-    loading,
+    candidates: selectedUsers.length >= 2 ? candidates.filter((candidate) => selectedUsers.some((selected) => selected.id === candidate.user.id)) : [],
+    loading: selectedUsers.length >= 2 && selectedUsers.some((selected) => !candidates.some((candidate) => candidate.user.id === selected.id)),
     loadError,
     primaryUserId,
     setPrimaryUserId,
@@ -439,8 +445,8 @@ const useUserMerge = () => {
     mergeError,
     addUserSearch,
     setAddUserSearch,
-    searchResults,
-    isSearchingUsers,
+    searchResults: addUserSearch.trim() ? searchResults : [],
+    isSearchingUsers: Boolean(addUserSearch.trim()) && isSearchingUsers,
     addCandidateUser,
     removeCandidateUser,
     handleMerge,

@@ -430,6 +430,35 @@ const StyledUserMerge = styled.section`
     font-size: 0.9rem;
     margin: 0;
   }
+
+  .merge-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    block-size: 100%;
+    inline-size: 100%;
+
+    .merge-error {
+      font-size: 1.25rem;
+      color: var(--app-text);
+      margin-bottom: 1rem;
+    }
+
+    button {
+      color: var(--app-text);
+      border-color: transparent;
+      font-size: 1.33rem;
+      opacity: 0.66;
+      cursor: pointer;
+      transition: opacity 0.2s ease-in-out;
+      &:hover {
+        opacity: 1;
+        text-decoration: underline;
+        border-color: transparent;
+      }
+    }
+  }
 `
 
 export default StyledUserMerge
