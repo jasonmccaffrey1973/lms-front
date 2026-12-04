@@ -212,6 +212,29 @@ const useAdminUsers = () => {
         svg: 'edit'
       },
       {
+        id: "merge-users",
+        label: "Merge",
+        isVisible: (selectedRows) => selectedRows.length > 1,
+        onClick: (selectedRows) => {
+          if (selectedRows.length < 2) {
+            return
+          }
+
+          const selectedUsers: MultiEditNavigationState["selectedUsers"] = selectedRows.map((row) => ({
+            id: row.id,
+            name: row.name,
+            email: row.email,
+          }))
+
+          navigate("/admin/users/merge", {
+            state: {
+              selectedUsers,
+            } satisfies MultiEditNavigationState,
+          })
+        },
+        svg: 'merge'
+      },
+      {
         id: "delete-users",
         label: "Delete",
         isVisible: (selectedRows) => selectedRows.length > 0,

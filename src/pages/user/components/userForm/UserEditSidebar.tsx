@@ -5,9 +5,10 @@ type UserEditSidebarProps = {
   selectedUsers: MultiEditSelectedUser[]
   activeUserId: string | undefined
   onSelectUser: (userId: string) => void
+  onMergeUsers?: () => void
 }
 
-const UserEditSidebar = ({ selectedUsers, activeUserId, onSelectUser }: UserEditSidebarProps) => {
+const UserEditSidebar = ({ selectedUsers, activeUserId, onSelectUser, onMergeUsers }: UserEditSidebarProps) => {
   return (
     <aside className="user-edit-sidebar" aria-label="Selected users for editing">
       <h3 className="user-edit-sidebar-title">Selected Users</h3>
@@ -32,7 +33,12 @@ const UserEditSidebar = ({ selectedUsers, activeUserId, onSelectUser }: UserEdit
         })}
       </ul>
       <div className="user-edit-sidebar-merge">
-        <Button type="button" color="warning" disabled>
+        <Button
+          type="button"
+          color="warning"
+          disabled={selectedUsers.length < 2 || !onMergeUsers}
+          onClick={onMergeUsers}
+        >
           Merge Selected
         </Button>
       </div>
@@ -41,4 +47,3 @@ const UserEditSidebar = ({ selectedUsers, activeUserId, onSelectUser }: UserEdit
 }
 
 export default UserEditSidebar
-

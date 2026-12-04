@@ -100,8 +100,35 @@ type CreateAdminUserData = { createAdminUser: User }
 type CreateAdminUserVariables = { input: AdminCreateUserInput }
 type UpdateAdminUserData = { updateAdminUser: User }
 type UpdateAdminUserVariables = { id: string; input: AdminUpdateUserInput }
+export type AdminMergeUserMetaInput = {
+  meta_key: string
+  meta_value: unknown
+  position?: number
+}
+
+export type AdminMergeUserRoleOverrideInput = {
+  permission_key: string
+  is_allowed: boolean
+  reason?: string | null
+}
+
+export type AdminMergeUsersInput = {
+  name: string
+  username: string
+  email: string
+  meta?: AdminMergeUserMetaInput[]
+  role_ids?: string[]
+  role_overrides?: AdminMergeUserRoleOverrideInput[]
+}
+
 type DeleteAdminUsersData = { deleteAdminUsers: { success: boolean; deletedCount: number } }
 type DeleteAdminUsersVariables = { ids: string[] }
+type MergeAdminUsersData = { mergeAdminUsers: User }
+type MergeAdminUsersVariables = {
+  targetUserId: string
+  sourceUserIds: string[]
+  input: AdminMergeUsersInput
+}
 type CreateUserMetaData = { createUserMeta: UserMeta }
 type CreateUserMetaVariables = { input: CreateUserMetaInput }
 type UpdateUserMetaData = { updateUserMeta: UserMeta }
@@ -229,6 +256,21 @@ export const DELETE_ADMIN_USERS_GQL = gql`
     }
   }
 ` as TypedDocumentNode<DeleteAdminUsersData, DeleteAdminUsersVariables>
+
+export const MERGE_ADMIN_USERS_GQL = gql`
+  mutation MergeAdminUsers($targetUserId: ID!, $sourceUserIds: [ID!]!, $input: AdminMergeUsersInput!) {
+    mergeAdminUsers(targetUserId: $targetUserId, sourceUserIds: $sourceUserIds, input: $input) {
+      id
+      name
+      username
+      email
+      email_verified_at
+      two_factor_confirmed_at
+      created_at
+      updated_at
+    }
+  }
+` as TypedDocumentNode<MergeAdminUsersData, MergeAdminUsersVariables>
 
 export const ROLES_GQL = gql`
   query Roles {

@@ -62,6 +62,7 @@ type UserFormProps = {
   onUpsertUserRoleOverride: (input: Omit<UpsertUserRoleOverrideInput, "user_id">) => Promise<unknown>
   onDeleteUserRoleOverride: (id: string) => Promise<boolean>
   onSelectEditUser?: (userId: string) => void
+  onMergeUsers?: () => void
   onCancel: () => void
   onEdit?: () => void
 }

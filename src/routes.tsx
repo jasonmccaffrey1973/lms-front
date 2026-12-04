@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom"
-import { Dashboard, Login, LogoutPage, ErrorPage, About, Analytics, Contact, Reports, Settings, Profile, ProfileSettings, AdminUsers, User } from './pages';
+import { Dashboard, Login, LogoutPage, ErrorPage, About, Analytics, Contact, Reports, Settings, Profile, ProfileSettings, AdminUsers, User, UserMerge } from './pages';
 import { Editor, VideoProduction, MediaManager } from './applications';
 
 import { useAuth } from "./auth"
@@ -53,6 +53,7 @@ const AppRoutes = () => {
 			<Route path="/admin/user/new" element={ isAuthenticated ? <User mode="create" /> : <Navigate to="/login" replace />} />
 			<Route path="/admin/user/:userId/edit" element={ isAuthenticated ? <User mode="edit" /> : <Navigate to="/login" replace />} />
 			<Route path="/admin/user/:userId" element={ isAuthenticated ? <User mode="view" /> : <Navigate to="/login" replace />} />
+			<Route path="/admin/users/merge" element={ isAuthenticated ? <UserMerge /> : <Navigate to="/login" replace />} />
 			
 
 			

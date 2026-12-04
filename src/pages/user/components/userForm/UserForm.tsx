@@ -49,6 +49,7 @@ const UserForm = ({
   selectedUsersForEdit = [],
   activeSelectedUserId,
   onSelectEditUser,
+  onMergeUsers,
   onCancel,
   onEdit,
 }: UserFormProps) => {
@@ -140,6 +141,7 @@ const UserForm = ({
                 selectedUsers={selectedUsersForEdit}
                 activeUserId={activeSelectedUserId}
                 onSelectUser={(selectedUserId) => onSelectEditUser?.(selectedUserId)}
+                onMergeUsers={onMergeUsers}
               />
             </div>
           </Render>

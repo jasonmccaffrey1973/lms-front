@@ -141,6 +141,18 @@ const User = ({ mode }: UserPageProps) => {
     })
   }
 
+  const handleMergeSelectedUsers = () => {
+    if (selectedUsersForEdit.length < 2) {
+      return
+    }
+
+    navigate("/admin/users/merge", {
+      state: {
+        selectedUsers: selectedUsersForEdit,
+      } satisfies MultiEditNavigationState,
+    })
+  }
+
   return (
     <UserForm
       mode={mode}
@@ -154,6 +166,7 @@ const User = ({ mode }: UserPageProps) => {
       selectedUsersForEdit={selectedUsersForEdit}
       activeSelectedUserId={mode === "edit" ? userId : undefined}
       onSelectEditUser={handleSelectEditUser}
+      onMergeUsers={handleMergeSelectedUsers}
       onCancel={() => navigate(mode === "edit" && userId ? `/admin/user/${userId}` : "/admin/users")}
       onEdit={mode === "view" && userId ? () => navigate(`/admin/user/${userId}/edit`) : undefined}
     />
