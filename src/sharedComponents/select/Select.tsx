@@ -38,10 +38,24 @@ export const SelectItem = ({
   );
 };
 
-const Select = ({ value, onChange, options, label, disabled }: SelectProps) => {
+const Select = ({
+  value,
+  onChange,
+  options,
+  label,
+  disabled,
+  className,
+  id,
+  onFocus,
+  onClick,
+  onKeyDown,
+  onBlur,
+  placeholder,
+  ...inputProps
+}: SelectProps) => {
   const baseId = useId();
-  const inputId = `${baseId}-input`;
-  const listboxId = `${baseId}-listbox`;
+  const inputId = id ?? `${baseId}-input`;
+  const listboxId = `${inputId}-listbox`;
 
   const {
     selectOpen,
@@ -68,7 +82,7 @@ const Select = ({ value, onChange, options, label, disabled }: SelectProps) => {
   const inputValue = selectOpen ? searchTerm : selectedLabelText;
 
   return (
-    <div className="select-container">
+    <div className={["select-container", className].filter(Boolean).join(" ")}>
       {label && <label htmlFor={inputId}>{label}</label>}
       <StyledSelect $isOpen={selectOpen} $isDisabled={disabled} onBlur={handleBlur} tabIndex={-1}>
         <input
@@ -80,14 +94,25 @@ const Select = ({ value, onChange, options, label, disabled }: SelectProps) => {
           aria-haspopup="listbox"
           aria-controls={listboxId}
           aria-activedescendant={activeOptionId}
-          placeholder={selectedLabelText || "Select..."}
+          placeholder={(placeholder ?? selectedLabelText) || "Select..."}
           style={{ fontFamily: selectedFontFamily }}
           value={inputValue}
-          onFocus={openSelect}
-          onClick={handleClick}
+          onFocus={(event) => {
+            openSelect();
+            onFocus?.(event);
+          }}
+          onClick={(event) => {
+            handleClick();
+            onClick?.(event);
+          }}
           onChange={handleSearchChange}
-          onKeyDown={handleKeyDown}
+          onKeyDown={(event) => {
+            handleKeyDown(event);
+            onKeyDown?.(event);
+          }}
+          onBlur={onBlur}
           disabled={disabled}
+          {...inputProps}
         />
         <ul
           id={listboxId}

@@ -7,8 +7,9 @@ import Header from "../sharedComponents/header/Header"
 import Footer from "../sharedComponents/footer/Footer"
 import Navigation from "../sharedComponents/navigation/components/Navigation"
 import usePageTemplate from "./usePageTemplate"
+import Render from "../sharedComponents/Render"
 
-const PageTemplate = ({ children }: PageTemplateProps) => {
+const PageTemplate = ({ children, showFooter = false }: PageTemplateProps) => {
 
     const {
         sidebarOpen,
@@ -79,7 +80,9 @@ const PageTemplate = ({ children }: PageTemplateProps) => {
                         {rightSidebarComponent}
                     </div>
                 </section>
-                {/* <Footer /> */}
+                <Render if={showFooter}>
+                    <Footer />
+                </Render>
             </StyledPageTemplate>
         </PageTemplateContext.Provider>
     )

@@ -30,6 +30,8 @@ const User = ({ mode }: UserPageProps) => {
   })
 
   const PROFILE_PHONE_KEY = "profile.phone"
+  const PROFILE_PHONE_NUMBERS_KEY = "profile.phone_numbers"
+  const PROFILE_ADDRESSES_KEY = "profile.addresses"
   const PROFILE_TIMEZONE_KEY = "profile.timezone"
   const PROFILE_LOCALE_KEY = "profile.locale"
   const PROFILE_COMMUNICATION_KEY = "profile.communication_preference"
@@ -70,14 +72,52 @@ const User = ({ mode }: UserPageProps) => {
       email: values.email,
     } as AdminUpdateUserInput)
 
-    await upsertUserMeta(PROFILE_PHONE_KEY, values.profilePhone ?? "")
-    await upsertUserMeta(PROFILE_TIMEZONE_KEY, values.profileTimezone ?? "")
-    await upsertUserMeta(PROFILE_LOCALE_KEY, values.profileLocale ?? "")
-    await upsertUserMeta(PROFILE_COMMUNICATION_KEY, values.profileCommunicationPreference ?? "")
-    await upsertUserMeta(ACCOUNT_IS_ACTIVE_KEY, values.accountIsActive ?? true)
-    await upsertUserMeta(ACCOUNT_SUSPENSION_REASON_KEY, values.accountSuspensionReason ?? "")
-    await upsertUserMeta(ADMIN_NOTES_KEY, values.adminNotes ?? "")
-    await upsertUserRoles(values.roleIds ?? [])
+    if (values.profilePhoneNumbers !== undefined || values.profilePhone !== undefined) {
+      const activePhoneNumbers = (values.profilePhoneNumbers ?? []).filter((entry) => !entry.archived)
+      const primaryPhone =
+        activePhoneNumbers.find((entry) => entry.isPrimary && entry.number.trim().length > 0)?.number ??
+        activePhoneNumbers.find((entry) => entry.number.trim().length > 0)?.number ??
+        values.profilePhone ??
+        ""
+
+      await upsertUserMeta(PROFILE_PHONE_KEY, primaryPhone)
+    }
+
+    if (values.profilePhoneNumbers !== undefined) {
+      await upsertUserMeta(PROFILE_PHONE_NUMBERS_KEY, values.profilePhoneNumbers)
+    }
+
+    if (values.profileAddresses !== undefined) {
+      await upsertUserMeta(PROFILE_ADDRESSES_KEY, values.profileAddresses)
+    }
+
+    if (values.profileTimezone !== undefined) {
+      await upsertUserMeta(PROFILE_TIMEZONE_KEY, values.profileTimezone)
+    }
+
+    if (values.profileLocale !== undefined) {
+      await upsertUserMeta(PROFILE_LOCALE_KEY, values.profileLocale)
+    }
+
+    if (values.profileCommunicationPreference !== undefined) {
+      await upsertUserMeta(PROFILE_COMMUNICATION_KEY, values.profileCommunicationPreference)
+    }
+
+    if (values.accountIsActive !== undefined) {
+      await upsertUserMeta(ACCOUNT_IS_ACTIVE_KEY, values.accountIsActive)
+    }
+
+    if (values.accountSuspensionReason !== undefined) {
+      await upsertUserMeta(ACCOUNT_SUSPENSION_REASON_KEY, values.accountSuspensionReason)
+    }
+
+    if (values.adminNotes !== undefined) {
+      await upsertUserMeta(ADMIN_NOTES_KEY, values.adminNotes)
+    }
+
+    if (values.roleIds !== undefined) {
+      await upsertUserRoles(values.roleIds)
+    }
 
     navigate(`/admin/user/${userId}`, { replace: true })
   }

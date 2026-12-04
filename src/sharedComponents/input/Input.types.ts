@@ -1,11 +1,13 @@
-type InputProps = {
-    value: string;
-    onChange: (value: string) => void;
-    placeholder?: string;
-    type?: "text" | "number" | "password" | "email" | "url" | "tel" | "search" | "date" | "time" | "datetime-local" | "month" | "week" | "color";
+import type { HTMLInputTypeAttribute, InputHTMLAttributes } from "react"
+
+type NativeInputAttributes = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "type" | "children">
+
+type InputProps = NativeInputAttributes & {
+    value?: string;
+    onChange?: (value: string) => void;
+    type?: HTMLInputTypeAttribute;
     label?: string;
-    required?: boolean;
-    disabled?: boolean;
-};
+    className?: string;
+}
 
 export type { InputProps };

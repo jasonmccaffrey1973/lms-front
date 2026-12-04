@@ -1,6 +1,6 @@
 import { useState } from "react"
 import type { FormEvent } from "react"
-import type { UserFormValues, UseUserFormProps, UserFormTab } from "./user.types"
+import type { UserFormValues, UseUserFormProps, UserFormTab, UserPhoneNumber, UserPhysicalAddress } from "./user.types"
 import { USER_FORM_TAB_KEYS } from "./user.constants"
 
 /** ============================================================================================
@@ -32,7 +32,7 @@ const useUserForm = ({ mode, user, onSubmit }: UseUserFormProps) => {
             case "create":
                 return "Create User"
             case "edit":
-                return "Edit User"
+                return "Edit User - " + (user?.name ?? "")
             default:
                 return ""
         }
@@ -101,17 +101,52 @@ const useUserForm = ({ mode, user, onSubmit }: UseUserFormProps) => {
             return trimmed.length > 0 ? trimmed : ""
         }
 
-        const profilePhone = toOptionalString(formData.get("profile_phone"))
-        const profileTimezone = toOptionalString(formData.get("profile_timezone"))
-        const profileLocale = toOptionalString(formData.get("profile_locale"))
-        const profileCommunicationPreference = toOptionalString(formData.get("profile_communication_preference"))
-        const accountStatus = toOptionalString(formData.get("account_is_active"))
-        const accountSuspensionReason = toOptionalString(formData.get("account_suspension_reason"))
-        const adminNotes = toOptionalString(formData.get("admin_notes"))
-        const roleIds = formData
-            .getAll("role_ids")
-            .map((value) => (typeof value === "string" ? value : ""))
-            .filter((value) => Boolean(value))
+        const parseJsonArray = <T>(fieldName: string, value: string | undefined): T[] | undefined => {
+            if (value === undefined) {
+                return undefined
+            }
+
+            if (value.trim().length === 0) {
+                return []
+            }
+
+            let parsed: unknown
+            try {
+                parsed = JSON.parse(value)
+            } catch {
+                throw new Error(`The value for ${fieldName} is not valid JSON.`)
+            }
+
+            if (!Array.isArray(parsed)) {
+                throw new Error(`The value for ${fieldName} must be a JSON array.`)
+            }
+
+            return parsed as T[]
+        }
+
+        const getOptionalField = (fieldName: string): string | undefined => {
+            if (!formData.has(fieldName)) {
+                return undefined
+            }
+
+            return toOptionalString(formData.get(fieldName))
+        }
+
+        const profilePhone = getOptionalField("profile_phone")
+        const profilePhoneNumbers = getOptionalField("profile_phone_numbers")
+        const profileAddresses = getOptionalField("profile_addresses")
+        const profileTimezone = getOptionalField("profile_timezone")
+        const profileLocale = getOptionalField("profile_locale")
+        const profileCommunicationPreference = getOptionalField("profile_communication_preference")
+        const accountStatus = getOptionalField("account_is_active")
+        const accountSuspensionReason = getOptionalField("account_suspension_reason")
+        const adminNotes = getOptionalField("admin_notes")
+        const roleIds = formData.has("role_ids")
+            ? formData
+                .getAll("role_ids")
+                .map((value) => (typeof value === "string" ? value : ""))
+                .filter((value) => Boolean(value))
+            : undefined
 
         try {
         if (mode === "create") {
@@ -123,15 +158,20 @@ const useUserForm = ({ mode, user, onSubmit }: UseUserFormProps) => {
             password_confirmation: values.password_confirmation,
             })
         } else {
+            const parsedPhoneNumbers = parseJsonArray<UserPhoneNumber>("profile_phone_numbers", profilePhoneNumbers)
+            const parsedAddresses = parseJsonArray<UserPhysicalAddress>("profile_addresses", profileAddresses)
+
             await onSubmit({
             name: values.name,
             username: values.username,
             email: values.email,
             profilePhone,
+            profilePhoneNumbers: parsedPhoneNumbers,
+            profileAddresses: parsedAddresses,
             profileTimezone,
             profileLocale,
             profileCommunicationPreference,
-            accountIsActive: accountStatus === "active",
+            accountIsActive: accountStatus === undefined ? undefined : accountStatus === "active",
             accountSuspensionReason,
             adminNotes,
             roleIds,

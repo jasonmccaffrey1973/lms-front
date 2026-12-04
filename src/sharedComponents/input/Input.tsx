@@ -2,25 +2,34 @@ import { StyledInputWrapper } from "./Input.styles";
 import type { InputProps } from "./Input.types";
 import useInput from "./useInput";
 
-const Input = ({ value, onChange, placeholder, label, type = "text", required, disabled }: InputProps) => {
+const Input = ({
+    value,
+    onChange,
+    placeholder,
+    label,
+    type = "text",
+    className,
+    id,
+    autoComplete,
+    ...inputProps
+}: InputProps) => {
     const { id: inputId } = useInput();
+    const resolvedId = id ?? inputId
     
     const shouldDisableAutocomplete = type === 'password';
+    const resolvedAutocomplete = autoComplete ?? (shouldDisableAutocomplete ? "new-password" : "off")
 
     return (
-        <StyledInputWrapper>
-            <label htmlFor={inputId}>
-                {label}
-            </label>
+        <StyledInputWrapper className={className}>
+            {label ? <label htmlFor={resolvedId}>{label}</label> : null}
             <input
-                id={inputId}
+                id={resolvedId}
                 value={value}
-                onChange={(e) => onChange(e.target.value)}
+                onChange={(e) => onChange?.(e.target.value)}
                 placeholder={placeholder}
                 type={type}
-                required={required}
-                disabled={disabled}
-                autoComplete={shouldDisableAutocomplete ? 'new-password' : 'off'}
+                autoComplete={resolvedAutocomplete}
+                {...inputProps}
             />
 
         </StyledInputWrapper>

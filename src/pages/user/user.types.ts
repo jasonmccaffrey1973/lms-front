@@ -13,8 +13,34 @@ type UserFormValues = {
   password_confirmation: string
 }
 
+type UserPhoneNumber = {
+  type: string
+  customType: string
+  number: string
+  isPrimary?: boolean
+  isDefault?: boolean
+  archived: boolean
+}
+
+type UserPhysicalAddress = {
+  type?: string
+  customType?: string
+  street: string
+  address2: string
+  city: string
+  state?: string
+  postalCode: string
+  zip?: string
+  country: string
+  isPrimary?: boolean
+  isDefault?: boolean
+  archived: boolean
+}
+
 type UserFormSubmitPayload = (AdminCreateUserInput | AdminUpdateUserInput) & {
   profilePhone?: string
+  profilePhoneNumbers?: UserPhoneNumber[]
+  profileAddresses?: UserPhysicalAddress[]
   profileTimezone?: string
   profileLocale?: string
   profileCommunicationPreference?: string
@@ -106,6 +132,8 @@ type UserFormTab = (typeof USER_FORM_TAB_KEYS)[keyof typeof USER_FORM_TAB_KEYS]
 export type {
   UserFormMode,
   UserFormValues,
+  UserPhoneNumber,
+  UserPhysicalAddress,
   UserFormProps,
   UserProfileField,
   UseUserFormProps,

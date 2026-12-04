@@ -102,6 +102,38 @@ form {
             flex-direction: column;
             min-inline-size: 0;
 
+            .meta-collection-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 0.5rem;
+                margin-block-end: 0.5rem;
+            }
+
+            .meta-collection-list {
+                display: grid;
+                gap: 0.75rem;
+            }
+
+            .meta-collection-item {
+                display: grid;
+                gap: 0.5rem;
+                padding: 0.75rem;
+                border: 1px solid var(--app-border);
+                border-radius: 4px;
+                background-color: hsl(from var(--user-form-field-bg) h s l / 0.6);
+            }
+
+            .meta-item-title {
+                margin: 0;
+                font-weight: 600;
+            }
+
+            .meta-collection-item-grid {
+                display: grid;
+                gap: 0.5rem;
+            }
+
             .select-container {
                 --_font-size: 1rem;
                 --_option-padding: 0.5rem;

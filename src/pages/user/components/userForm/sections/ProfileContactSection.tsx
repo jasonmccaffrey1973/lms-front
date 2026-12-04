@@ -1,6 +1,8 @@
 import type { UserMeta } from "../../../../../queries/useUsersQueries"
 import Select from "../../../../../sharedComponents/select/Select"
 import type { Option } from "../../../../../sharedComponents/select/Select.types"
+import AddUserAddress from "../../addUserAddress/AddUserAddress"
+import AddUserPhone from "../../addUserPhone/AddUserPhone"
 import useProfileContactSection from "../hooks/useProfileContactSection"
 
 type ProfileContactSectionProps = {
@@ -35,8 +37,16 @@ const ProfileContactSection = ({ userMeta, isViewMode }: ProfileContactSectionPr
   ]
 
   const {
-    phone,
-    setPhone,
+    phoneNumbers,
+    updatePhoneNumber,
+    addPhoneNumber,
+    archivePhoneNumber,
+    setPrimaryPhoneNumber,
+    addresses,
+    updateAddress,
+    addAddress,
+    archiveAddress,
+    setPrimaryAddress,
     timezone,
     setTimezone,
     locale,
@@ -47,9 +57,27 @@ const ProfileContactSection = ({ userMeta, isViewMode }: ProfileContactSectionPr
 
   return (
     <div className="add-user-form">
-      <div className="form-group">
-        <label htmlFor="profile-phone">Phone</label>
-        <input id="profile-phone" name="profile_phone" value={phone} onChange={(event) => setPhone(event.target.value)} readOnly={isViewMode} />
+      <div className="form-group form-group-email">
+        <AddUserPhone 
+          phoneList={phoneNumbers}
+          onAddPhone={addPhoneNumber}
+          onUpdatePhone={updatePhoneNumber}
+          onArchivePhone={archivePhoneNumber}
+          onSetPrimaryPhone={setPrimaryPhoneNumber}
+          isViewMode={isViewMode}
+         />
+        <input type="hidden" name="profile_phone_numbers" value={JSON.stringify(phoneNumbers)} />
+      </div>
+      <div className="form-group form-group-email">
+        <AddUserAddress
+          addressList={addresses}
+          onAddAddress={addAddress}
+          onUpdateAddress={updateAddress}
+          onArchiveAddress={archiveAddress}
+          onSetPrimaryAddress={setPrimaryAddress}
+          isViewMode={isViewMode}
+        />
+        <input type="hidden" name="profile_addresses" value={JSON.stringify(addresses)} />
       </div>
       <div className="form-group">
         <Select label="Timezone" value={timezone} options={timezoneOptions} onChange={setTimezone} disabled={isViewMode} />

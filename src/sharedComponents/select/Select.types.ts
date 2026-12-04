@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 
 export interface Option {
   value: string;
@@ -7,10 +7,16 @@ export interface Option {
   style?: React.CSSProperties; // Optional inline styles for the option
 }
 
-export interface SelectProps {
+type SelectInputAttributes = Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "value" | "defaultValue" | "onChange" | "type" | "role" | "children" | "disabled"
+>
+
+export interface SelectProps extends SelectInputAttributes {
   value: string;
   options: Option[];
   onChange: (value: string) => void;
   label?: string;
   disabled?: boolean;
+  className?: string;
 }

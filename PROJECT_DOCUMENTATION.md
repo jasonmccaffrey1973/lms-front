@@ -212,6 +212,53 @@ If an existing connection references a provider key missing from backend catalog
 - `POST /auth/forgot-password` - Request password reset email
 - `GET /auth/me` - Get current user info
 
+### User contact metadata contract (GraphQL `user_meta`)
+
+User profile contact data is saved through the generic GraphQL user metadata operations (`userMetadata`, `createUserMeta`, `updateUserMeta`) using these keys:
+
+- `profile.phone` - Primary phone number as a string (backward-compatible summary field)
+- `profile.phone_numbers` - JSON array of phone objects
+- `profile.addresses` - JSON array of address objects
+
+Expected frontend payload shapes:
+
+```json
+{
+  "profile.phone": "5551234567",
+  "profile.phone_numbers": [
+    {
+      "type": "mobile",
+      "customType": "",
+      "number": "5551234567",
+      "isPrimary": true,
+      "isDefault": true,
+      "archived": false
+    }
+  ],
+  "profile.addresses": [
+    {
+      "type": "primary",
+      "customType": "",
+      "street": "123 Main St",
+      "address2": "Apt 4",
+      "city": "Nashville",
+      "state": "TN",
+      "zip": "37201",
+      "postalCode": "37201",
+      "country": "US",
+      "isPrimary": true,
+      "isDefault": true,
+      "archived": false
+    }
+  ]
+}
+```
+
+Notes:
+
+- `isPrimary` and `isDefault` are treated as the same preferred/default concept by the frontend contact modules.
+- `archived: true` means soft-deleted in UI; items remain in metadata history.
+
 ---
 
 ## Development Workflow
