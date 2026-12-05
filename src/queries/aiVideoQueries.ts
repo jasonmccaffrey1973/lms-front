@@ -79,11 +79,9 @@ export type CreateAiVideoSceneMutationData = {
 export type AiGeneratedAsset = {
   id: string;
   type: string;
-  name: string;
   url?: string | null;
   mimeType?: string | null;
-  projectTitle?: string | null;
-  sceneTitle?: string | null;
+  scene_id?: string | null;
 };
 
 export type AiGeneratedAssetsQueryData = {
@@ -205,11 +203,9 @@ export const AI_GENERATED_ASSETS_GQL = gql`
       items {
         id
         type
-        name
         url
         mimeType
-        projectTitle
-        sceneTitle
+        scene_id
       }
     }
   }

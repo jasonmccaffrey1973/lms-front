@@ -11,8 +11,8 @@ const useCharacters = () => {
 
   const characters: CharacterAsset[] = ((data?.aiGeneratedAssets?.items ?? []) as AiGeneratedAsset[]).map((item) => ({
     id: item.id,
-    name: item.name || 'Untitled character',
-    role: item.projectTitle ? `${item.projectTitle}${item.sceneTitle ? ` / ${item.sceneTitle}` : ''}` : 'Character asset',
+    name: 'Character asset',
+    role: item.scene_id ? `Scene ${item.scene_id}` : 'Character asset',
   }));
 
   return {

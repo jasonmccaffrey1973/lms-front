@@ -11,6 +11,7 @@ import ActivityAuditSection from "./sections/ActivityAuditSection"
 import AdminNotesSection from "./sections/AdminNotesSection"
 import SecuritySection from "./sections/SecuritySection"
 import UserEditSidebar from "./UserEditSidebar"
+import SVGIcon from "../../../../sharedComponents/SVG/SVGIcon"
 
 const UserTypeItem = ({
   label,
@@ -49,7 +50,7 @@ const UserForm = ({
   selectedUsersForEdit = [],
   activeSelectedUserId,
   onSelectEditUser,
-  onMergeUsers,
+  editSidebarActions = [],
   onCancel,
   onEdit,
 }: UserFormProps) => {
@@ -74,7 +75,12 @@ const UserForm = ({
   return (
     <StyledUserForm>
       <form onSubmit={handleSubmit} autoComplete="off">
-        <div className="user-form-header"><h2 className="title">{title}</h2></div> 
+        <div className="user-form-header">
+          <h2 className="title">{title}</h2>
+          <Button type="button" color="primary" onClick={onEdit}>
+            <div className="svg-wrapper"><SVGIcon icon="profile" aria-hidden="true" /></div> Impersonate {user?.name}
+          </Button>
+        </div> 
           <div className="user-form-body">
             <ul className="user-data-selector">
               {formTabs.map((key) => (
@@ -141,7 +147,7 @@ const UserForm = ({
                 selectedUsers={selectedUsersForEdit}
                 activeUserId={activeSelectedUserId}
                 onSelectUser={(selectedUserId) => onSelectEditUser?.(selectedUserId)}
-                onMergeUsers={onMergeUsers}
+                actions={editSidebarActions}
               />
             </div>
           </Render>

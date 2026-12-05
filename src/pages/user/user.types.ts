@@ -1,6 +1,7 @@
 import type { User } from "../../queries/useUsersQueries"
 import type { UserMeta, Role, UpsertUserRoleOverrideInput } from "../../queries/useUsersQueries"
 import type { AdminCreateUserInput, AdminUpdateUserInput } from "../../queries/useUsersQueries"
+import type { DataGridFooterAction } from "../../sharedComponents/DataGrid/dataGrid.types"
 import type { USER_FORM_TAB_KEYS } from "./user.constants"
 
 type UserFormMode = "view" | "edit" | "create"
@@ -62,7 +63,7 @@ type UserFormProps = {
   onUpsertUserRoleOverride: (input: Omit<UpsertUserRoleOverrideInput, "user_id">) => Promise<unknown>
   onDeleteUserRoleOverride: (id: string) => Promise<boolean>
   onSelectEditUser?: (userId: string) => void
-  onMergeUsers?: () => void
+  editSidebarActions?: DataGridFooterAction<MultiEditSelectedUser>[]
   onCancel: () => void
   onEdit?: () => void
 }

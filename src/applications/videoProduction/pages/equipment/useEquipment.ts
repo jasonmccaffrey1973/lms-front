@@ -11,8 +11,8 @@ const useEquipment = () => {
 
   const equipment: EquipmentAsset[] = ((data?.aiGeneratedAssets?.items ?? []) as AiGeneratedAsset[]).map((item) => ({
     id: item.id,
-    name: item.name || 'Untitled equipment',
-    description: item.projectTitle ? `${item.projectTitle}${item.sceneTitle ? ` / ${item.sceneTitle}` : ''}` : 'Equipment asset',
+    name: 'Equipment asset',
+    description: item.scene_id ? `Scene ${item.scene_id}` : 'Equipment asset',
   }));
 
   return {

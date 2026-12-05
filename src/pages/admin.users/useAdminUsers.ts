@@ -11,7 +11,7 @@ import {
 } from "../../sharedComponents/DataGrid/dataQueries/users.query"
 import { DATAGRID_COLUMNS } from "./adminUsers.constants"
 import type { UserDataGridRow, UsersQueryVars } from "./adminUsers.types"
-import type { MultiEditNavigationState } from "../user/user.types"
+import createUserBulkActions from "./userBulkActions"
 
 /** ========================================================================
  *  Hook for managing admin users data grid, including fetching pages and 
@@ -177,78 +177,17 @@ const useAdminUsers = () => {
     []
   )
 
+  const getBulkActions = useCallback(() => createUserBulkActions<UserDataGridRow>({
+    navigate,
+    onDeleteUsers: (selectedRows) => {
+      setUsersToDelete(selectedRows)
+      deleteDialogControls.openDialog()
+    },
+  }), [deleteDialogControls, navigate])
+
   const footerActions = useMemo<DataGridFooterAction<UserDataGridRow>[]>(
-    () => [
-      {
-        id: "impersonate-user",
-        label: "Impersonate User",
-        isVisible: (selectedRows) => selectedRows.length === 1,
-        onClick: (selectedRows) => {
-          console.log("Impersonate user", selectedRows[0])
-        },
-        svg: 'profile'
-      },
-      {
-        id: "edit-users",
-        label: "Edit",
-        isVisible: (selectedRows) => selectedRows.length > 0,
-        onClick: (selectedRows) => {
-          if (selectedRows.length === 0) {
-            return
-          }
-
-          const selectedUsers: MultiEditNavigationState["selectedUsers"] = selectedRows.map((row) => ({
-            id: row.id,
-            name: row.name,
-            email: row.email,
-          }))
-
-          navigate(`/admin/user/${selectedRows[0].id}/edit`, {
-            state: {
-              selectedUsers,
-            } satisfies MultiEditNavigationState,
-          })
-        },
-        svg: 'edit'
-      },
-      {
-        id: "merge-users",
-        label: "Merge",
-        isVisible: (selectedRows) => selectedRows.length > 1,
-        onClick: (selectedRows) => {
-          if (selectedRows.length < 2) {
-            return
-          }
-
-          const selectedUsers: MultiEditNavigationState["selectedUsers"] = selectedRows.map((row) => ({
-            id: row.id,
-            name: row.name,
-            email: row.email,
-          }))
-
-          navigate("/admin/users/merge", {
-            state: {
-              selectedUsers,
-            } satisfies MultiEditNavigationState,
-          })
-        },
-        svg: 'merge'
-      },
-      {
-        id: "delete-users",
-        label: "Delete",
-        isVisible: (selectedRows) => selectedRows.length > 0,
-        onClick: (selectedRows) => {
-          if (selectedRows.length === 0) {
-            return
-          }
-          setUsersToDelete(selectedRows)
-          deleteDialogControls.openDialog()
-        },
-        svg: 'trash'
-      },
-    ],
-    [deleteDialogControls, navigate]
+    () => getBulkActions(),
+    [getBulkActions]
   )
 
   const deleteUsers = useCallback(async (ids: UserDataGridRow["id"][]) => {

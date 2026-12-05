@@ -5,30 +5,53 @@ block-size: 100%;
 inline-size: 100%;
 
 
+
 form {
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-rows: auto 1fr auto;
     block-size: 100%;
     grid-template-areas:
-        "user-form-header user-form-header"
-        "user-form-body user-form-sidebar"
-        "user-form-footer user-form-footer";    
+    "user-form-header user-form-header"
+    "user-form-body user-form-sidebar"
+    "user-form-footer user-form-footer";    
     background-color: var(--app-surface-muted);
-  & > .user-form-header {
-    grid-area: user-form-header;
-    background-color: var(--app-surface);
-    padding: 0.5rem 1rem;
-    
-    .title {
-        margin: 0;
-        padding: 0;
-        font-size: 1.25rem;
-        text-transform: uppercase;
+    .user-form-header {
+        grid-area: user-form-header;
+        background-color: var(--app-surface);
+        padding: 0.66rem 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-block-end: 1px solid var(--app-border);
+        
+        .title {
+            margin: 0;
+            padding: 0;
+            font-size: 1.25rem;
+            text-transform: uppercase;
+        }
+        
+        button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0;
+            padding-inline-end: 1rem;
+            gap: 0.33rem;
+            .svg-wrapper{
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                padding: 0.5rem;
+                border-inline-end: 1px solid hsl(from currentColor h s l / 0.25);
+                svg {
+                    aspect-ratio: 1 / 1;
+                    block-size: 2rem;                }
+            }
+        }
     }
     
-}
-
 & > .user-form-body {
     grid-area: user-form-body;
     display: grid;
@@ -247,6 +270,7 @@ form {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    border-block-start: 1px solid var(--app-border);
 
     .user-form-navigation {
         display: flex;
@@ -262,21 +286,32 @@ form {
     min-inline-size: 18rem;
 
     .user-edit-sidebar {
-        display: grid;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
         gap: 0.75rem;
+        block-size: 100%;
     }
 
     .user-edit-sidebar-title {
         margin: 0;
         font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
     }
 
     .user-edit-sidebar-list {
         list-style: none;
-        margin: 0;
-        padding: 0;
-        display: grid;
+        margin: 0.5rem 0;
+        padding: 0.5rem;
+        flex-direction: column;
+        display: flex;
         gap: 0.25rem;
+        background-color: var(--app-surface-muted);
+        box-shadow: inset 0 0 0.125rem 1px var(--app-border);
+        border: 1px solid var(--app-border);
+        max-block-size: 12.5rem;
+        overflow-y: auto;
     }
 
     .user-edit-sidebar-item {
@@ -284,6 +319,8 @@ form {
         justify-items: start;
         text-align: left;
         text-transform: none;
+        background-color: var(--app-surface);
+        block-size: 3.5rem;
 
         small {
             opacity: 0.75;
@@ -295,8 +332,31 @@ form {
         }
     }
 
-    .user-edit-sidebar-merge {
-        margin-block-start: 0.5rem;
+    .user-edit-sidebar-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        .user-edit-sidebar-title {
+            border-block-end: 1px solid hsl(from currentColor h s l / 0.33);
+        }
+        button {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            inline-size: 100%;
+            justify-items: start;
+            padding: 0;
+            gap: 0.33rem;
+            .svg-wrapper{
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                padding: 0.5rem;
+                border-inline-end: 1px solid hsl(from currentColor h s l / 0.25);
+                svg {
+                    aspect-ratio: 1 / 1;
+                    block-size: 2rem;                }
+            }
+        }
     }
 }
 

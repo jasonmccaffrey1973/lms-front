@@ -45,6 +45,39 @@ const USER_FORM_FIELDS: Record<UserFormField, UserFormFieldConfig> = {
   },
 }
 
+const EDIT_USER_BULK_ACTIONS = {
+  USER_STATUS: {
+    key: "USER_STATUS",
+    label: 'User Status',
+    action: "USER_STATUS",
+    icon: 'profileCheck'
+  },
+  DELETE: {
+    key: "DELETE",
+    label: "Delete",
+    action: "DELETE",
+    icon: 'trash'
+  },
+  MERGE: {
+    key: "MERGE",
+    label: "Merge",
+    action: "MERGE",
+    icon: 'merge'
+  },
+  MANAGE_ROLES: {
+    key: "MANAGE_ROLES",
+    label: "Manage Roles",
+    action: "MANAGE_ROLES",
+    icon: 'userSecurity'
+  },
+  COURSE_MANAGEMENT: {
+    key: "COURSE_MANAGEMENT",
+    label: "Course Management",
+    action: "COURSE_MANAGEMENT",
+    icon: 'graduationCap'
+  }
+} 
+
 const USER_FORM_TAB_KEYS = {
   LOGIN_INFORMATION: "LOGIN_INFORMATION",
   PROFILE_CONTACT: "PROFILE_CONTACT",
@@ -66,4 +99,4 @@ const USER_FORM_TABS = {
   [USER_FORM_TAB_KEYS.SECURITY]: { label: "Security" },
 }
 
-export { USER_FORM_FIELDS, USER_FORM_TAB_KEYS, USER_FORM_TABS }
+export { USER_FORM_FIELDS, USER_FORM_TAB_KEYS, USER_FORM_TABS, EDIT_USER_BULK_ACTIONS }

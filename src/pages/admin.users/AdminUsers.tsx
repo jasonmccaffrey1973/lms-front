@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom"
 import DataGrid from "../../sharedComponents/DataGrid/DataGrid"
 import type { UserDataGridRow } from "./adminUsers.types"
-import DeleteUsers from "./components/deleteUsers/DeleteUsers"
+import DeleteUsers from "../../sharedComponents/deleteUsers/DeleteUsers"
 import useAdminUsers from "./useAdminUsers"
 
 const AdminUsers = () => {

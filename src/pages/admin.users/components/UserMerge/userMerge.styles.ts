@@ -206,22 +206,27 @@ const StyledUserMerge = styled.section`
 
       .remove-candidate-button {
         position: absolute;
-        top: 0.2rem;
-        right: 0.2rem;
-        padding: 0.15rem;
-        border: none;
-        border-radius: 0.2rem;
-        color: var(--app-text-muted);
+        top: -0.25rem;
+        right: -0.25rem;
+        padding: 0.1rem;
+        aspect-ratio: 1 / 1;
+        border-radius: 50%;
+        color: var(--clr-text-light);
+        background-color: var(--clr-danger);
         line-height: 0;
-
+        border: 1px solid var(--app-border);
+        box-shadow: 2px 2px 0 0 rgb( from var(--clr-text-dark) r g b / 0.25);
+        
+        
         svg {
           width: 0.85rem;
           height: 0.85rem;
           fill: currentColor;
         }
-
+        
         &:hover {
-          color: var(--clr-danger);
+          background-color: hsl(from var(--clr-danger) h s calc(l - 1) );
+          box-shadow: inset 2px 2px 0 0 rgb( from var(--clr-text-dark) r g b / 0.25);
         }
       }
     }
@@ -388,6 +393,7 @@ const StyledUserMerge = styled.section`
     &[aria-pressed="true"] {
       border-color: var(--clr-primary);
       background: hsl(from var(--clr-primary) h s l / 0.12);
+      font-weight: 700;
     }
 
     small {

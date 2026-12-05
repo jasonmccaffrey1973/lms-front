@@ -87,6 +87,12 @@ describe("UserForm", () => {
         userMeta={[]}
         selectedUsersForEdit={selectedUsersForEdit}
         activeSelectedUserId="user-1"
+        editSidebarActions={[{
+          id: "merge-users",
+          label: "Merge",
+          isVisible: (selectedUsers) => selectedUsers.length > 1,
+          onClick: vi.fn(),
+        }]}
         isSubmitting={false}
         onSubmit={vi.fn()}
         onCancel={vi.fn()}
@@ -103,7 +109,7 @@ describe("UserForm", () => {
     expect(markup).not.toContain("Save Notes")
     expect(markup).not.toContain("Save Roles")
     expect(markup).toContain("Selected Users")
-    expect(markup).toContain("Merge Selected")
+    expect(markup).toContain(">Merge</button>")
     expect(markup).toContain("alex@example.test")
     expect(markup).not.toContain('name="password"')
   })

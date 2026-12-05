@@ -25,8 +25,8 @@ const useScenes = () => {
     () =>
       ((assetData?.aiGeneratedAssets?.items ?? []) as AiGeneratedAsset[]).map((item) => ({
         id: item.id,
-        title: item.sceneTitle || item.name || 'Untitled scene',
-        script: item.projectTitle ? `Project: ${item.projectTitle}` : undefined,
+        title: item.scene_id ? `Scene ${item.scene_id}` : 'Untitled scene',
+        script: undefined,
         visual_prompt: item.url ?? undefined,
         status: 'draft',
       })),

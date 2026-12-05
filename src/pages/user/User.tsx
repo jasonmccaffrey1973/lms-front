@@ -1,5 +1,10 @@
+import { useMutation } from "@apollo/client/react"
+import { useRef, useState } from "react"
 import { useLocation, useNavigate, useParams } from "react-router-dom"
-import type { AdminCreateUserInput, AdminUpdateUserInput } from "../../queries/useUsersQueries"
+import { DELETE_ADMIN_USERS_GQL, type AdminCreateUserInput, type AdminUpdateUserInput } from "../../queries/useUsersQueries"
+import DeleteUsers from "../../sharedComponents/deleteUsers/DeleteUsers"
+import useDialog from "../../sharedComponents/dialog/useDialog"
+import createUserBulkActions from "../admin.users/userBulkActions"
 import UserForm from "./components/userForm/UserForm"
 import type { MultiEditNavigationState, MultiEditSelectedUser, UserFormMode, UserFormSubmitPayload } from "./user.types"
 import useUser from "./useUser"
@@ -12,6 +17,10 @@ const User = ({ mode }: UserPageProps) => {
   const { userId } = useParams()
   const navigate = useNavigate()
   const location = useLocation()
+  const [deleteAdminUsers] = useMutation(DELETE_ADMIN_USERS_GQL)
+  const deleteDialogRef = useRef<HTMLDialogElement | null>(null)
+  const deleteDialogControls = useDialog({ ref: deleteDialogRef })
+  const [usersToDelete, setUsersToDelete] = useState<MultiEditSelectedUser[]>([])
   const {
     user,
     loading,
@@ -141,35 +150,49 @@ const User = ({ mode }: UserPageProps) => {
     })
   }
 
-  const handleMergeSelectedUsers = () => {
-    if (selectedUsersForEdit.length < 2) {
-      return
-    }
-
-    navigate("/admin/users/merge", {
-      state: {
-        selectedUsers: selectedUsersForEdit,
-      } satisfies MultiEditNavigationState,
-    })
-  }
+  const editSidebarActions = mode === "edit"
+    ? createUserBulkActions<MultiEditSelectedUser>({
+        navigate,
+        excludeEdit: true,
+        onDeleteUsers: async (selectedUsers) => {
+          setUsersToDelete(selectedUsers)
+          deleteDialogControls.openDialog()
+        },
+      })
+    : []
 
   return (
-    <UserForm
-      mode={mode}
-      user={mode === "create" ? null : user}
-      userMeta={userMeta}
-      roles={roles}
-      isSubmitting={isSubmitting}
-      onSubmit={handleSubmit}
-      onUpsertUserRoleOverride={upsertUserRoleOverride}
-      onDeleteUserRoleOverride={deleteUserRoleOverride}
-      selectedUsersForEdit={selectedUsersForEdit}
-      activeSelectedUserId={mode === "edit" ? userId : undefined}
-      onSelectEditUser={handleSelectEditUser}
-      onMergeUsers={handleMergeSelectedUsers}
-      onCancel={() => navigate(mode === "edit" && userId ? `/admin/user/${userId}` : "/admin/users")}
-      onEdit={mode === "view" && userId ? () => navigate(`/admin/user/${userId}/edit`) : undefined}
-    />
+    <>
+      <UserForm
+        mode={mode}
+        user={mode === "create" ? null : user}
+        userMeta={userMeta}
+        roles={roles}
+        isSubmitting={isSubmitting}
+        onSubmit={handleSubmit}
+        onUpsertUserRoleOverride={upsertUserRoleOverride}
+        onDeleteUserRoleOverride={deleteUserRoleOverride}
+        selectedUsersForEdit={selectedUsersForEdit}
+        activeSelectedUserId={mode === "edit" ? userId : undefined}
+        onSelectEditUser={handleSelectEditUser}
+        editSidebarActions={editSidebarActions}
+        onCancel={() => navigate(mode === "edit" && userId ? `/admin/user/${userId}` : "/admin/users")}
+        onEdit={mode === "view" && userId ? () => navigate(`/admin/user/${userId}/edit`) : undefined}
+      />
+      <DeleteUsers
+        dialogRef={deleteDialogRef}
+        controls={deleteDialogControls}
+        users={usersToDelete}
+        onDelete={async (ids) => {
+          const response = await deleteAdminUsers({ variables: { ids } })
+          if (!response.data?.deleteAdminUsers.success) {
+            throw new Error("Unable to delete the selected users.")
+          }
+          setUsersToDelete([])
+          navigate("/admin/users")
+        }}
+      />
+    </>
   )
 }
 

@@ -124,8 +124,8 @@ describe("UserMerge helpers", () => {
   });
 });
 
-describe("UserEditSidebar merge button", () => {
-  it("enables Merge Selected when 2+ users and onMergeUsers are provided", () => {
+describe("UserEditSidebar actions", () => {
+  it("renders the supplied merge action for 2+ users", () => {
     const markup = renderToStaticMarkup(
       <UserEditSidebar
         selectedUsers={[
@@ -134,11 +134,15 @@ describe("UserEditSidebar merge button", () => {
         ]}
         activeUserId="u1"
         onSelectUser={vi.fn()}
-        onMergeUsers={vi.fn()}
+        actions={[{
+          id: "merge-users",
+          label: "Merge",
+          isVisible: (selectedUsers) => selectedUsers.length > 1,
+          onClick: vi.fn(),
+        }]}
       />
     );
 
-    expect(markup).toContain("Merge Selected");
-    expect(markup).not.toMatch(/disabled=""[^>]*>Merge Selected/);
+    expect(markup).toContain(">Merge</button>");
   });
 });

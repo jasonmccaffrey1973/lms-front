@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { UserDataGridRow } from "../../adminUsers.types";
 import type { UseDeleteUsersProps } from "./deleteUsers.types";
 
 const useDeleteUsers = ({ users, onDelete, controls }: UseDeleteUsersProps) => {
@@ -23,7 +22,7 @@ const useDeleteUsers = ({ users, onDelete, controls }: UseDeleteUsersProps) => {
     }
   };
 
-  const removeFromDeleteList = (id: UserDataGridRow["id"]) => {
+  const removeFromDeleteList = (id: string) => {
     const nextList = deleteList.filter((user) => user.id !== id);
     setDeleteList(nextList);
     if (nextList.length === 0) {
