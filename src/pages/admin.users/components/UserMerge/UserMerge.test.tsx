@@ -16,7 +16,7 @@ const createUser = (overrides: Partial<User> = {}): User => ({
   updated_at: "2026-01-01T00:00:00Z",
   activities: [],
   roles: [],
-  roleOverrides: [],
+  roleAssignments: [],
   ...overrides,
 });
 

@@ -1,5 +1,5 @@
 import type { User } from "../../queries/useUsersQueries"
-import type { UserMeta, Role, UpsertUserRoleOverrideInput } from "../../queries/useUsersQueries"
+import type { UserMeta, Role, AssignUserRoleInput } from "../../queries/useUsersQueries"
 import type { AdminCreateUserInput, AdminUpdateUserInput } from "../../queries/useUsersQueries"
 import type { DataGridFooterAction } from "../../sharedComponents/DataGrid/dataGrid.types"
 import type { USER_FORM_TAB_KEYS } from "./user.constants"
@@ -60,8 +60,8 @@ type UserFormProps = {
   activeSelectedUserId?: string
   isSubmitting: boolean
   onSubmit: (values: UserFormSubmitPayload) => Promise<void>
-  onUpsertUserRoleOverride: (input: Omit<UpsertUserRoleOverrideInput, "user_id">) => Promise<unknown>
-  onDeleteUserRoleOverride: (id: string) => Promise<boolean>
+  onAssignUserRole: (input: Omit<AssignUserRoleInput, "user_id">) => Promise<unknown>
+  onRevokeUserRoleAssignment: (id: string) => Promise<boolean>
   onSelectEditUser?: (userId: string) => void
   editSidebarActions?: DataGridFooterAction<MultiEditSelectedUser>[]
   onCancel: () => void

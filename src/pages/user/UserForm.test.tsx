@@ -15,7 +15,7 @@ const savedUser: User = {
   updated_at: "2026-01-01T00:00:00Z",
   activities: [],
   roles: [],
-  roleOverrides: [],
+  roleAssignments: [],
 }
 
 const availableRoles: Role[] = []
@@ -26,8 +26,8 @@ const selectedUsersForEdit: MultiEditSelectedUser[] = [
 
 const userFormProps = {
   roles: availableRoles,
-  onUpsertUserRoleOverride: vi.fn(),
-  onDeleteUserRoleOverride: vi.fn(),
+  onAssignUserRole: vi.fn(),
+  onRevokeUserRoleAssignment: vi.fn(),
   onSelectEditUser: vi.fn(),
 }
 

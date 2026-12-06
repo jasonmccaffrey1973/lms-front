@@ -6,10 +6,9 @@ import {
   USER_GQL,
   USER_META_GQL,
   type AdminMergeUserMetaInput,
-  type AdminMergeUserRoleOverrideInput,
   type AdminMergeUsersInput,
   type Role,
-  type UserRoleOverride,
+  type UserRoleAssignment,
 } from "../../../../queries/useUsersQueries"
 import { USERS_CONNECTION_QUERY } from "../../../../sharedComponents/DataGrid/dataQueries/users.query"
 import type { UserDataGridRow } from "../../adminUsers.types"
@@ -42,8 +41,8 @@ const getCandidateFieldValue = (candidate: MergeCandidateUser, field: MergeField
       return candidate.user.email
     case "roles":
       return candidate.user.roles
-    case "roleOverrides":
-      return candidate.user.roleOverrides
+    case "roleAssignments":
+      return candidate.user.roleAssignments
     default:
       return null
   }
@@ -54,9 +53,9 @@ const formatFieldValue = (value: unknown, field: MergeFieldDefinition): string =
   if (field.key === "roles" && Array.isArray(value)) {
     return (value as Role[]).map((role) => role.label || role.key).join(", ")
   }
-  if (field.key === "roleOverrides" && Array.isArray(value)) {
-    return (value as UserRoleOverride[])
-      .map((override) => `${override.permission_key}: ${override.is_allowed ? "Allow" : "Deny"}`)
+  if (field.key === "roleAssignments" && Array.isArray(value)) {
+    return (value as UserRoleAssignment[])
+      .map((assignment) => `${assignment.role.label} (${assignment.scope_type}: ${assignment.status})`)
       .join(", ")
   }
   if (typeof value === "boolean") return value ? "Active" : "Inactive"
@@ -70,15 +69,16 @@ const serializeForComparison = (value: unknown, field: MergeFieldDefinition): st
   if (field.key === "roles" && Array.isArray(value)) {
     return JSON.stringify((value as Role[]).map((role) => role.id).sort())
   }
-  if (field.key === "roleOverrides" && Array.isArray(value)) {
+  if (field.key === "roleAssignments" && Array.isArray(value)) {
     return JSON.stringify(
-      (value as UserRoleOverride[])
-        .map((override) => ({
-          permission_key: override.permission_key,
-          is_allowed: override.is_allowed,
-          reason: override.reason ?? null,
+      (value as UserRoleAssignment[])
+        .map((assignment) => ({
+          role_id: assignment.role_id,
+          scope_type: assignment.scope_type,
+          scope_id: assignment.scope_id ?? null,
+          status: assignment.status,
         }))
-        .sort((a, b) => a.permission_key.localeCompare(b.permission_key))
+        .sort((a, b) => a.role_id.localeCompare(b.role_id))
     )
   }
   return JSON.stringify(value)
@@ -193,30 +193,12 @@ const buildMergedUserPayload = (
     chosen?.user.roles.forEach((role) => roleIdsSet.add(role.id))
   }
 
-  const overrideChoice = resolveChoice("roleOverrides")
-  const overrideMap = new Map<string, AdminMergeUserRoleOverrideInput>()
-  const overrideSources =
-    overrideChoice === "combine"
-      ? candidates
-      : candidates.filter((item) => item.user.id === overrideChoice)
-
-  overrideSources.forEach((candidate) => {
-    candidate.user.roleOverrides.forEach((override) => {
-      overrideMap.set(override.permission_key, {
-        permission_key: override.permission_key,
-        is_allowed: override.is_allowed,
-        reason: override.reason ?? null,
-      })
-    })
-  })
-
   return {
     name,
     username,
     email,
     meta,
     role_ids: [...roleIdsSet],
-    role_overrides: [...overrideMap.values()],
   }
 }
 
@@ -241,11 +223,19 @@ const useUserMerge = () => {
     () => new Set<MergeFieldCategory>(["identity", "profile", "account", "notes", "roles"])
   )
   const [mergeError, setMergeError] = useState<string | null>(null)
-  const [addUserSearch, setAddUserSearch] = useState("")
+  const [addUserSearch, setAddUserSearchState] = useState("")
   const [searchResults, setSearchResults] = useState<UserDataGridRow[]>([])
   const [isSearchingUsers, setIsSearchingUsers] = useState(false)
 
   const [mergeMutation, { loading: isMerging }] = useMutation(MERGE_ADMIN_USERS_GQL)
+
+  const setAddUserSearch = (value: string) => {
+    setAddUserSearchState(value)
+    if (!value.trim()) {
+      setSearchResults([])
+      setIsSearchingUsers(false)
+    }
+  }
 
   useEffect(() => {
     if (selectedUsers.length < 2) return

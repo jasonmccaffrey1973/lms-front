@@ -45,8 +45,8 @@ const UserForm = ({
   roles,
   isSubmitting,
   onSubmit,
-  onUpsertUserRoleOverride,
-  onDeleteUserRoleOverride,
+  onAssignUserRole,
+  onRevokeUserRoleAssignment,
   selectedUsersForEdit = [],
   activeSelectedUserId,
   onSelectEditUser,
@@ -135,8 +135,8 @@ const UserForm = ({
                   user={user}
                   roles={roles}
                   isViewMode={isViewMode}
-                  onUpsertUserRoleOverride={onUpsertUserRoleOverride}
-                  onDeleteUserRoleOverride={onDeleteUserRoleOverride}
+                  onAssignUserRole={onAssignUserRole}
+                  onRevokeUserRoleAssignment={onRevokeUserRoleAssignment}
                 />
               )}
             </Render>

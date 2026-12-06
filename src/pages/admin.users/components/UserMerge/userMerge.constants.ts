@@ -22,7 +22,7 @@ const MERGE_FIELD_DEFINITIONS: MergeFieldDefinition[] = [
   { key: "account.suspension_reason", label: "Suspension Reason", category: "account", metaKey: "account.suspension_reason" },
   { key: "admin.notes", label: "Admin Notes", category: "notes", metaKey: "admin.notes", supportsCombine: true },
   { key: "roles", label: "Assigned Roles", category: "roles", supportsCombine: true },
-  { key: "roleOverrides", label: "Permission Overrides", category: "roles", supportsCombine: true },
+  { key: "roleAssignments", label: "Role Assignments", category: "roles", supportsCombine: true },
 ]
 
 export { MERGE_CATEGORY_LABELS, MERGE_FIELD_DEFINITIONS }

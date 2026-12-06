@@ -18,6 +18,23 @@ export type UserActivity = {
   updated_at: string
 }
 
+export type UserRoleAssignment = {
+  id: string
+  user_id: string
+  role_id: string
+  role: Pick<Role, "id" | "key" | "label">
+  scope_type: string
+  scope_id: string | null
+  status: string
+  starts_at: string | null
+  expires_at: string | null
+  assigned_by: string | null
+  revoked_by: string | null
+  revoked_at: string | null
+  created_at: string
+  updated_at: string
+}
+
 export type User = {
   id: string
   name: string
@@ -29,7 +46,7 @@ export type User = {
   updated_at: string
   activities: UserActivity[]
   roles: Role[]
-  roleOverrides: UserRoleOverride[]
+  roleAssignments: UserRoleAssignment[]
 }
 
 export type Role = {
@@ -136,12 +153,21 @@ type UpdateUserMetaVariables = { id: string; input: UpdateUserMetaInput }
 type DeleteUserMetaData = { deleteUserMeta: boolean }
 type DeleteUserMetaVariables = { id: string }
 
+export type AssignUserRoleInput = {
+  user_id: string
+  role_id: string
+  scope_type: string
+  scope_id?: string | null
+  starts_at?: string | null
+  expires_at?: string | null
+}
+
 type UpsertUserRolesData = { upsertUserRoles: Role[] }
 type UpsertUserRolesVariables = { user_id: string; role_ids: string[] }
-type UpsertUserRoleOverrideData = { upsertUserRoleOverride: UserRoleOverride }
-type UpsertUserRoleOverrideVariables = { input: UpsertUserRoleOverrideInput }
-type DeleteUserRoleOverrideData = { deleteUserRoleOverride: boolean }
-type DeleteUserRoleOverrideVariables = { id: string }
+type AssignUserRoleData = { assignUserRole: UserRoleAssignment }
+type AssignUserRoleVariables = AssignUserRoleInput
+type RevokeUserRoleAssignmentData = { revokeUserRoleAssignment: boolean }
+type RevokeUserRoleAssignmentVariables = { id: string }
 
 export type CreateUserMetaInput = {
   user_id: string
@@ -190,13 +216,23 @@ export const USER_GQL = gql`
         created_at
         updated_at
       }
-      roleOverrides {
+      roleAssignments {
         id
         user_id
-        permission_key
-        is_allowed
-        reason
-        created_by_user_id
+        role_id
+        role {
+          id
+          key
+          label
+        }
+        scope_type
+        scope_id
+        status
+        starts_at
+        expires_at
+        assigned_by
+        revoked_by
+        revoked_at
         created_at
         updated_at
       }
@@ -332,26 +368,50 @@ export const UPSERT_USER_ROLES_GQL = gql`
   }
 ` as TypedDocumentNode<UpsertUserRolesData, UpsertUserRolesVariables>
 
-export const UPSERT_USER_ROLE_OVERRIDE_GQL = gql`
-  mutation UpsertUserRoleOverride($input: UpsertUserRoleOverrideInput!) {
-    upsertUserRoleOverride(input: $input) {
+export const ASSIGN_USER_ROLE_GQL = gql`
+  mutation AssignUserRole(
+    $user_id: ID!
+    $role_id: ID!
+    $scope_type: String!
+    $scope_id: ID
+    $starts_at: DateTime
+    $expires_at: DateTime
+  ) {
+    assignUserRole(
+      user_id: $user_id
+      role_id: $role_id
+      scope_type: $scope_type
+      scope_id: $scope_id
+      starts_at: $starts_at
+      expires_at: $expires_at
+    ) {
       id
       user_id
-      permission_key
-      is_allowed
-      reason
-      created_by_user_id
+      role_id
+      role {
+        id
+        key
+        label
+      }
+      scope_type
+      scope_id
+      status
+      starts_at
+      expires_at
+      assigned_by
+      revoked_by
+      revoked_at
       created_at
       updated_at
     }
   }
-` as TypedDocumentNode<UpsertUserRoleOverrideData, UpsertUserRoleOverrideVariables>
+` as TypedDocumentNode<AssignUserRoleData, AssignUserRoleVariables>
 
-export const DELETE_USER_ROLE_OVERRIDE_GQL = gql`
-  mutation DeleteUserRoleOverride($id: ID!) {
-    deleteUserRoleOverride(id: $id)
+export const REVOKE_USER_ROLE_ASSIGNMENT_GQL = gql`
+  mutation RevokeUserRoleAssignment($id: ID!) {
+    revokeUserRoleAssignment(id: $id)
   }
-` as TypedDocumentNode<DeleteUserRoleOverrideData, DeleteUserRoleOverrideVariables>
+` as TypedDocumentNode<RevokeUserRoleAssignmentData, RevokeUserRoleAssignmentVariables>
 
 export function useUserQuery(userId: string | null | undefined) {
   const { data, previousData, loading, error, refetch } = useQuery(USER_GQL, {

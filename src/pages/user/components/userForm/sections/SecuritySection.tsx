@@ -1,47 +1,48 @@
 import Button from "../../../../../sharedComponents/Button/Button"
 import Select from "../../../../../sharedComponents/select/Select"
 import type { Option } from "../../../../../sharedComponents/select/Select.types"
-import type { Role, User, UpsertUserRoleOverrideInput } from "../../../../../queries/useUsersQueries"
+import type { AssignUserRoleInput, Role, User } from "../../../../../queries/useUsersQueries"
 import useSecuritySection from "../hooks/useSecuritySection"
 
 type SecuritySectionProps = {
   user: User | null
   roles: Role[]
   isViewMode: boolean
-  onUpsertUserRoleOverride: (input: Omit<UpsertUserRoleOverrideInput, "user_id">) => Promise<unknown>
-  onDeleteUserRoleOverride: (id: string) => Promise<boolean>
+  onAssignUserRole: (input: Omit<AssignUserRoleInput, "user_id">) => Promise<unknown>
+  onRevokeUserRoleAssignment: (id: string) => Promise<boolean>
 }
 
 const SecuritySection = ({
   user,
   roles,
   isViewMode,
-  onUpsertUserRoleOverride,
-  onDeleteUserRoleOverride,
+  onAssignUserRole,
+  onRevokeUserRoleAssignment,
 }: SecuritySectionProps) => {
-  const overrideOptions: Option[] = [
-    { value: "allow", label: "Allow" },
-    { value: "deny", label: "Deny" },
+  const scopeOptions: Option[] = [
+    { value: "global", label: "Global" },
+    { value: "organization", label: "Organization" },
   ]
+  const roleOptions: Option[] = roles.map((role) => ({ value: role.id, label: role.label }))
 
   const {
     selectedRoleIds,
     toggleRole,
-    permissionKey,
-    setPermissionKey,
-    isAllowed,
-    setIsAllowed,
-    reason,
-    setReason,
-    saveOverride,
-    removeOverride,
-    savingOverride,
+    assignmentRoleId,
+    setAssignmentRoleId,
+    scopeType,
+    setScopeType,
+    scopeId,
+    setScopeId,
+    saveAssignment,
+    revokeAssignment,
+    savingAssignment,
     error,
   } = useSecuritySection({
     user,
     roles,
-    onUpsertUserRoleOverride,
-    onDeleteUserRoleOverride,
+    onAssignUserRole,
+    onRevokeUserRoleAssignment,
   })
 
   return (
@@ -66,58 +67,65 @@ const SecuritySection = ({
       </div>
 
       <div className="form-group">
-        <label htmlFor="override-permission-key">Permission key</label>
-        <input
-          id="override-permission-key"
-          value={permissionKey}
-          onChange={(event) => setPermissionKey(event.target.value)}
-          readOnly={isViewMode}
+        <Select
+          label="Role to assign"
+          value={assignmentRoleId}
+          options={roleOptions}
+          onChange={setAssignmentRoleId}
+          disabled={isViewMode}
         />
       </div>
       <div className="form-group">
         <Select
-          label="Override"
-          value={isAllowed ? "allow" : "deny"}
-          options={overrideOptions}
-          onChange={(value) => setIsAllowed(value === "allow")}
+          label="Scope"
+          value={scopeType}
+          options={scopeOptions}
+          onChange={setScopeType}
           disabled={isViewMode}
         />
       </div>
-      <div className="form-group form-group-email">
-        <label htmlFor="override-reason">Override Reason</label>
-        <textarea id="override-reason" value={reason} onChange={(event) => setReason(event.target.value)} readOnly={isViewMode} rows={4} />
-      </div>
+      {scopeType === "organization" ? (
+        <div className="form-group form-group-email">
+          <label htmlFor="assignment-scope-id">Organization ID</label>
+          <input
+            id="assignment-scope-id"
+            value={scopeId}
+            onChange={(event) => setScopeId(event.target.value)}
+            readOnly={isViewMode}
+          />
+        </div>
+      ) : null}
       {!isViewMode ? (
         <div className="form-group form-group-email">
-          <Button 
+          <Button
             type="button"
             color="primary"
-            onClick={saveOverride}
-            disabled={savingOverride || !permissionKey.trim()}
+            onClick={saveAssignment}
+            disabled={savingAssignment || !assignmentRoleId}
           >
-            {savingOverride ? "Saving..." : "Add/Update Override"}
+            {savingAssignment ? "Assigning..." : "Assign Role"}
           </Button>
         </div>
       ) : null}
 
       <div className="form-group form-group-email">
-        <label>Current overrides</label>
-        {user?.roleOverrides.length ? (
+        <label>Role assignments</label>
+        {user?.roleAssignments.length ? (
           <ul className="user-overrides-list">
-            {user.roleOverrides.map((override) => (
-              <li key={override.id}>
-                <strong>{override.permission_key}</strong>: {override.is_allowed ? "allow" : "deny"}
-                {override.reason ? ` (${override.reason})` : ""}
-                {!isViewMode ? (
-                  <Button type="button" color="danger" onClick={() => removeOverride(override.id)}>
-                    Remove
+            {user.roleAssignments.map((assignment) => (
+              <li key={assignment.id}>
+                <strong>{assignment.role.label}</strong> ({assignment.scope_type}
+                {assignment.scope_id ? `: ${assignment.scope_id}` : ""}) &mdash; {assignment.status}
+                {!isViewMode && assignment.status !== "revoked" ? (
+                  <Button type="button" color="danger" onClick={() => revokeAssignment(assignment.id)}>
+                    Revoke
                   </Button>
                 ) : null}
               </li>
             ))}
           </ul>
         ) : (
-          <p>No overrides configured.</p>
+          <p>No role assignments configured.</p>
         )}
       </div>
       {error ? <p role="alert">{error}</p> : null}
@@ -126,4 +134,3 @@ const SecuritySection = ({
 }
 
 export default SecuritySection
-

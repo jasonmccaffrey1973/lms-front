@@ -1,60 +1,61 @@
-import { useEffect, useMemo, useState } from "react"
-import type { Role, User, UpsertUserRoleOverrideInput } from "../../../../../queries/useUsersQueries"
+import { useMemo, useState } from "react"
+import type { AssignUserRoleInput, Role, User } from "../../../../../queries/useUsersQueries"
 
 type UseSecuritySectionProps = {
   user: User | null
   roles: Role[]
-  onUpsertUserRoleOverride: (input: Omit<UpsertUserRoleOverrideInput, "user_id">) => Promise<unknown>
-  onDeleteUserRoleOverride: (id: string) => Promise<boolean>
+  onAssignUserRole: (input: Omit<AssignUserRoleInput, "user_id">) => Promise<unknown>
+  onRevokeUserRoleAssignment: (id: string) => Promise<boolean>
 }
 
 const useSecuritySection = ({
   user,
   roles,
-  onUpsertUserRoleOverride,
-  onDeleteUserRoleOverride,
+  onAssignUserRole,
+  onRevokeUserRoleAssignment,
 }: UseSecuritySectionProps) => {
   const defaultRoleIds = useMemo(() => user?.roles.map((role) => role.id) ?? [], [user?.roles])
-  const [selectedRoleIds, setSelectedRoleIds] = useState(defaultRoleIds)
-  const [permissionKey, setPermissionKey] = useState("")
-  const [isAllowed, setIsAllowed] = useState(true)
-  const [reason, setReason] = useState("")
-  const [savingOverride, setSavingOverride] = useState(false)
+  const userKey = user?.id ?? "__new__"
+  const [roleIdsByUserId, setRoleIdsByUserId] = useState<Record<string, string[]>>({})
+  const selectedRoleIds = roleIdsByUserId[userKey] ?? defaultRoleIds
+  const [assignmentRoleId, setAssignmentRoleId] = useState(roles[0]?.id ?? "")
+  const [scopeType, setScopeType] = useState("global")
+  const [scopeId, setScopeId] = useState("")
+  const [savingAssignment, setSavingAssignment] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => setSelectedRoleIds(defaultRoleIds), [defaultRoleIds])
-
   const toggleRole = (roleId: string) => {
-    setSelectedRoleIds((current) =>
-      current.includes(roleId) ? current.filter((id) => id !== roleId) : [...current, roleId]
-    )
+    setRoleIdsByUserId((current) => {
+      const base = current[userKey] ?? defaultRoleIds
+      const next = base.includes(roleId) ? base.filter((id) => id !== roleId) : [...base, roleId]
+      return { ...current, [userKey]: next }
+    })
   }
 
-  const saveOverride = async () => {
-    setSavingOverride(true)
+  const saveAssignment = async () => {
+    if (!assignmentRoleId) return
+    setSavingAssignment(true)
     setError(null)
     try {
-      await onUpsertUserRoleOverride({
-        permission_key: permissionKey.trim(),
-        is_allowed: isAllowed,
-        reason: reason.trim() || undefined,
+      await onAssignUserRole({
+        role_id: assignmentRoleId,
+        scope_type: scopeType,
+        scope_id: scopeType === "organization" && scopeId.trim() ? scopeId.trim() : null,
       })
-      setPermissionKey("")
-      setReason("")
-      setIsAllowed(true)
+      setScopeId("")
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Unable to save role override.")
+      setError(saveError instanceof Error ? saveError.message : "Unable to assign user role.")
     } finally {
-      setSavingOverride(false)
+      setSavingAssignment(false)
     }
   }
 
-  const removeOverride = async (id: string) => {
+  const revokeAssignment = async (id: string) => {
     setError(null)
     try {
-      await onDeleteUserRoleOverride(id)
-    } catch (deleteError) {
-      setError(deleteError instanceof Error ? deleteError.message : "Unable to remove role override.")
+      await onRevokeUserRoleAssignment(id)
+    } catch (revokeError) {
+      setError(revokeError instanceof Error ? revokeError.message : "Unable to revoke role assignment.")
     }
   }
 
@@ -62,18 +63,17 @@ const useSecuritySection = ({
     roles,
     selectedRoleIds,
     toggleRole,
-    permissionKey,
-    setPermissionKey,
-    isAllowed,
-    setIsAllowed,
-    reason,
-    setReason,
-    saveOverride,
-    removeOverride,
-    savingOverride,
+    assignmentRoleId,
+    setAssignmentRoleId,
+    scopeType,
+    setScopeType,
+    scopeId,
+    setScopeId,
+    saveAssignment,
+    revokeAssignment,
+    savingAssignment,
     error,
   }
 }
 
 export default useSecuritySection
-

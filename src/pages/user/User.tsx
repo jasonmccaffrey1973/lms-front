@@ -31,8 +31,8 @@ const User = ({ mode }: UserPageProps) => {
     roles,
     upsertUserMeta,
     upsertUserRoles,
-    upsertUserRoleOverride,
-    deleteUserRoleOverride,
+    assignUserRole,
+    revokeUserRoleAssignment,
     isSubmitting,
   } = useUser({
     userId: mode === "create" ? undefined : userId,
@@ -170,8 +170,8 @@ const User = ({ mode }: UserPageProps) => {
         roles={roles}
         isSubmitting={isSubmitting}
         onSubmit={handleSubmit}
-        onUpsertUserRoleOverride={upsertUserRoleOverride}
-        onDeleteUserRoleOverride={deleteUserRoleOverride}
+        onAssignUserRole={assignUserRole}
+        onRevokeUserRoleAssignment={revokeUserRoleAssignment}
         selectedUsersForEdit={selectedUsersForEdit}
         activeSelectedUserId={mode === "edit" ? userId : undefined}
         onSelectEditUser={handleSelectEditUser}

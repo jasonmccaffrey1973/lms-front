@@ -2,11 +2,11 @@ import { useMutation } from "@apollo/client/react"
 import {
   CREATE_ADMIN_USER_GQL,
   CREATE_USER_META_GQL,
-  DELETE_USER_ROLE_OVERRIDE_GQL,
+  ASSIGN_USER_ROLE_GQL,
+  REVOKE_USER_ROLE_ASSIGNMENT_GQL,
   UPDATE_USER_META_GQL,
   UPDATE_ADMIN_USER_GQL,
   UPSERT_USER_ROLES_GQL,
-  UPSERT_USER_ROLE_OVERRIDE_GQL,
   useRolesQuery,
   useUserQuery,
   useUserMeta,
@@ -14,7 +14,7 @@ import {
 import type {
   AdminCreateUserInput,
   AdminUpdateUserInput,
-  UpsertUserRoleOverrideInput,
+  AssignUserRoleInput,
   UpdateUserMetaInput,
 } from "../../queries/useUsersQueries"
 
@@ -28,8 +28,8 @@ const useUser = ({ userId }: { userId?: string }) => {
   const [createMetaMutation, { loading: isCreatingMeta }] = useMutation(CREATE_USER_META_GQL)
   const [updateMetaMutation, { loading: isUpdatingMeta }] = useMutation(UPDATE_USER_META_GQL)
   const [upsertRolesMutation, { loading: isUpdatingRoles }] = useMutation(UPSERT_USER_ROLES_GQL)
-  const [upsertRoleOverrideMutation, { loading: isUpdatingOverrides }] = useMutation(UPSERT_USER_ROLE_OVERRIDE_GQL)
-  const [deleteRoleOverrideMutation, { loading: isDeletingOverrides }] = useMutation(DELETE_USER_ROLE_OVERRIDE_GQL)
+  const [assignRoleMutation, { loading: isAssigningRole }] = useMutation(ASSIGN_USER_ROLE_GQL)
+  const [revokeRoleAssignmentMutation, { loading: isRevokingRole }] = useMutation(REVOKE_USER_ROLE_ASSIGNMENT_GQL)
 
   const createUser = async (input: AdminCreateUserInput) => {
     const response = await createMutation({ variables: { input } })
@@ -84,26 +84,26 @@ const useUser = ({ userId }: { userId?: string }) => {
     return response.data.upsertUserRoles
   }
 
-  const upsertUserRoleOverride = async (input: Omit<UpsertUserRoleOverrideInput, "user_id">) => {
-    if (!userId) throw new Error("A user ID is required to update role overrides.")
-    const response = await upsertRoleOverrideMutation({
+  const assignUserRole = async (input: Omit<AssignUserRoleInput, "user_id">) => {
+    if (!userId) throw new Error("A user ID is required to assign a role.")
+    const response = await assignRoleMutation({
       variables: {
-        input: {
-          user_id: userId,
-          permission_key: input.permission_key,
-          is_allowed: input.is_allowed,
-          reason: input.reason,
-        },
+        user_id: userId,
+        role_id: input.role_id,
+        scope_type: input.scope_type,
+        scope_id: input.scope_id ?? null,
+        starts_at: input.starts_at ?? null,
+        expires_at: input.expires_at ?? null,
       },
     })
-    if (!response.data?.upsertUserRoleOverride) throw new Error("Unable to update role override.")
+    if (!response.data?.assignUserRole) throw new Error("Unable to assign user role.")
     await query.refetch()
-    return response.data.upsertUserRoleOverride
+    return response.data.assignUserRole
   }
 
-  const deleteUserRoleOverride = async (id: string) => {
-    const response = await deleteRoleOverrideMutation({ variables: { id } })
-    if (!response.data?.deleteUserRoleOverride) throw new Error("Unable to delete role override.")
+  const revokeUserRoleAssignment = async (id: string) => {
+    const response = await revokeRoleAssignmentMutation({ variables: { id } })
+    if (!response.data?.revokeUserRoleAssignment) throw new Error("Unable to revoke role assignment.")
     await query.refetch()
     return true
   }
@@ -125,16 +125,16 @@ const useUser = ({ userId }: { userId?: string }) => {
     rolesError: rolesQuery.error,
     upsertUserMeta,
     upsertUserRoles,
-    upsertUserRoleOverride,
-    deleteUserRoleOverride,
+    assignUserRole,
+    revokeUserRoleAssignment,
     isSubmitting:
       isCreating ||
       isUpdating ||
       isCreatingMeta ||
       isUpdatingMeta ||
       isUpdatingRoles ||
-      isUpdatingOverrides ||
-      isDeletingOverrides,
+      isAssigningRole ||
+      isRevokingRole,
   }
 }
 
