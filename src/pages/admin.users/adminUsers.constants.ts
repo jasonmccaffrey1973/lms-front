@@ -16,6 +16,15 @@ const DATAGRID_COLUMNS: Record<string, AdminUsersColumn> = {
         header: "Name",
         sortField: "NAME",
     },
+    lastName: {
+        key: "lastName",
+        header: "Last Name",
+        sortField: "FAMILY_NAME",
+        render: (row) => {
+            const parts = row.name.trim().split(/\s+/)
+            return parts.length > 1 ? parts[parts.length - 1] : row.name
+        },
+    },
     email: {
         key: "email",
         header: "Email",

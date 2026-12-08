@@ -37,7 +37,10 @@ export type UserRoleAssignment = {
 
 export type User = {
   id: string
-  name: string
+  givenName: string | null
+  familyName: string | null
+  suffix: string | null
+  title: string | null
   username: string | null
   email: string
   email_verified_at: string | null

@@ -1,0 +1,4 @@
+const DEFAULT_EMPTY_MESSAGE = "No rows found."
+const DEFAULT_ROW_ID_KEY = "id"
+
+export { DEFAULT_EMPTY_MESSAGE, DEFAULT_ROW_ID_KEY }

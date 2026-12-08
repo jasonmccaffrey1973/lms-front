@@ -22,6 +22,7 @@ const AdminUsers = () => {
     <>
       <DataGrid<UserDataGridRow>
         title="Users"
+        emptyMessage="No users found."
         initialData={[]}
         fetchPage={fetchPage}
         fetchFacetOptions={fetchFacetOptions}

@@ -7,6 +7,8 @@ import DataGridHeader from "./components/DataGridHeader/DataGridHeader"
 import DataGridFooter from "./components/DataGridFooter/DataGridFooter"
 import SVGIcon from "../SVG/SVGIcon"
 import Button from "../Button/Button"
+import Render from "../Render"
+import Loader from "../loader/Loader"
 
 const DataGrid = <TData extends Record<string, unknown>,>({
   initialData,
@@ -53,6 +55,7 @@ const DataGrid = <TData extends Record<string, unknown>,>({
     newRecord,
     selectionMode: resolvedSelectionMode,
     rowIdKey: resolvedRowIdKey,
+    emptyMessage: resolvedEmptyMessage,
     enableColumnVisibilityToggle: canToggleColumns,
   } = useDataGrid<TData>({
     initialData,
@@ -89,10 +92,9 @@ const DataGrid = <TData extends Record<string, unknown>,>({
   const firstVirtualRow = virtualRows[0]
   const lastVirtualRow = virtualRows[virtualRows.length - 1]
   const tableColumnCount = resolvedColumns.length + (resolvedSelectionMode !== "none" ? 1 : 0)
-
+  
   return (
     <StyledDataGrid>
-      
       <div className="grid-header">
         <DataGridHeader
           title={title}
@@ -104,10 +106,14 @@ const DataGrid = <TData extends Record<string, unknown>,>({
         />
       </div>
       <div className="grid-body" ref={gridBodyRef}>
-        {error ? <p className="grid-state">{error}</p> : null}
-        {!error && rows.length === 0 && !loading ? <p className="grid-state">{emptyMessage}</p> : null}
-        {rows.length > 0 ? (
-          <table aria-rowcount={totalCount + 1}>
+        <Render if={Boolean(error)}>
+          <p className="grid-state">{error}</p>
+        </Render>
+          <Render if={rows.length === 0 && !loading && !error}>
+            <p className="grid-state">{resolvedEmptyMessage}</p>
+          </Render>
+          <Render if={rows.length > 0}>
+            <table aria-rowcount={totalCount + 1}>
             <thead>
               <tr>
                 {resolvedSelectionMode !== "none" ? (
@@ -122,7 +128,9 @@ const DataGrid = <TData extends Record<string, unknown>,>({
                     ) : null}
                   </th>
                 ) : null}
-                {resolvedColumns.map((column) => (
+                {resolvedColumns.map((column) => {
+                  const isSorted = sort?.field === column.key
+                  return (
                   <th key={column.key}>
                     {column.sortable ? (
                       <Button
@@ -130,19 +138,25 @@ const DataGrid = <TData extends Record<string, unknown>,>({
                         className="sort-button"
                         onClick={() => toggleSort(column.key)}
                         aria-label={`Sort by ${column.header ?? column.key}`}
-                        data-sorted={Boolean(sort?.field && sort?.field.toUpperCase() === column.header?.toUpperCase())}
-                        data-sort-direction={sort?.field?.toUpperCase() === column.header?.toUpperCase() ? sort?.direction.toLowerCase() : undefined}
+                        data-sorted={isSorted}
+                        data-sort-direction={isSorted ? sort.direction.toLowerCase() : undefined}
                       >
                         <span className="column-header-label">{column.header ?? column.key}</span>
                         <span className="sort-indicator" aria-hidden="true" >
                           <SVGIcon icon="chevronUp" />
                         </span>
+                        <Render if={isSorted}>
+                          <span className="sort-direction-label" aria-hidden="true">
+                            <SVGIcon icon={sort?.direction === "asc" ? "sortAsc" : "sortDesc"} />
+                          </span>
+                        </Render>
                       </Button>
                     ) : (
                       column.header ?? column.key
                     )}
                   </th>
-                ))}
+                  )
+                })}
               </tr>
             </thead>
             <StyledTableBody>
@@ -175,11 +189,16 @@ const DataGrid = <TData extends Record<string, unknown>,>({
                         />
                       </td>
                     ) : null}
-                    {resolvedColumns.map((column) => (
-                      <td key={`${rowId}-${column.key}`} data-sorted={Boolean(sort?.field && sort?.field.toUpperCase() === column.header?.toUpperCase())}>
+                    {resolvedColumns.map((column) => {
+                      const sortedFieldNoSpaces = sort?.field?.replace(/\s+/g, "").toUpperCase()
+                      return (
+                        <td key={`${rowId}-${column.key}`} data-sorted={Boolean(sortedFieldNoSpaces && sortedFieldNoSpaces === column.header?.replace(/\s+/g, "").toUpperCase())}>
                         {column.render ? column.render(row) : String(row[column.key] ?? "")}
                       </td>
-                    ))}
+                      )
+                    }
+                    )}
+
                   </tr>
                 )
               })}
@@ -190,9 +209,13 @@ const DataGrid = <TData extends Record<string, unknown>,>({
               ) : null}
             </StyledTableBody>
           </table>
-        ) : null}
-        {hasNextPage ? <div ref={loadMoreRef} className="grid-load-sentinel" aria-hidden="true" /> : null}
-        {loading ? <p className="grid-state">Loading…</p> : null}
+          </Render>
+          <Render if={hasNextPage}>
+            <div ref={loadMoreRef} className="grid-load-sentinel" aria-hidden="true" />
+          </Render>
+          <Render if={loading}>
+            <Loader />
+          </Render>
       </div>
       <div className="grid-footer">
         <DataGridFooter

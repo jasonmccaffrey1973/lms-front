@@ -104,7 +104,7 @@ const USER_PROFILE_FIELDS: UserProfileField[] = [
 
 type UseUserFormProps = {
   mode: UserFormMode
-  user: { name: string; username: string | null; email: string } | null
+  user: User | null
   onSubmit: (values: UserFormSubmitPayload) => Promise<void>
 }
 

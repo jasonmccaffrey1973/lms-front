@@ -77,9 +77,11 @@ const UserForm = ({
       <form onSubmit={handleSubmit} autoComplete="off">
         <div className="user-form-header">
           <h2 className="title">{title}</h2>
-          <Button type="button" color="primary" onClick={onEdit}>
-            <div className="svg-wrapper"><SVGIcon icon="profile" aria-hidden="true" /></div> Impersonate {user?.name}
-          </Button>
+          <Render if={mode === "edit"}>
+            <Button type="button" color="primary" onClick={onEdit}>
+              <div className="svg-wrapper"><SVGIcon icon="profile" aria-hidden="true" /></div> Impersonate {user?.givenName + " " + (user?.familyName ?? "")}
+            </Button>
+          </Render>
         </div> 
           <div className="user-form-body">
             <ul className="user-data-selector">

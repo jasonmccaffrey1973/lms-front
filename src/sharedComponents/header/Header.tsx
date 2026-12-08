@@ -18,7 +18,7 @@ const Header = ( { hasRightSideBar, rightSideBarOpen, toggleRightSideBar }: { ha
 				<ProfileMenu />
 				
 				<SVGButton
-					image={<SVGIcon icon={ rightSideBarOpen ? "arrowRight" : "ellipsisVert"} />}
+					image={<SVGIcon icon={ rightSideBarOpen ? "close" : "ellipsisVert"} />}
 					className="right-sidebar-toggle"
 					data-right-sidebar-toggle
 					aria-expanded={rightSideBarOpen}

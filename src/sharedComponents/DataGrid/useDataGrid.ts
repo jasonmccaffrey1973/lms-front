@@ -3,9 +3,7 @@ import useRightSidebar from "../../templates/useRightSidebar"
 import FiltersPanel from "./components/FiltersPanel"
 import type { DataGridColumn, DataGridFooterAction, DataGridProps, RowId } from "./dataGrid.types"
 import useDataGridController from "./hooks/useDataGridController"
-
-const DEFAULT_EMPTY_MESSAGE = "No rows found."
-const DEFAULT_ROW_ID_KEY = "id"
+import { DEFAULT_EMPTY_MESSAGE, DEFAULT_ROW_ID_KEY } from "./dataGrid.constants"
 
 const useDataGrid = <TData extends Record<string, unknown>,>({
   initialData = [],
@@ -110,13 +108,15 @@ const useDataGrid = <TData extends Record<string, unknown>,>({
     [resolvedRowIdKey]
   )
 
-  const [selectedRowIds, setSelectedRowIds] = useState<Set<RowId>>(() => new Set())
+  const [selectionState, setSelectionState] = useState<{
+    refreshKey: typeof refreshKey
+    ids: Set<RowId>
+  }>(() => ({ refreshKey, ids: new Set() }))
 
-  useEffect(() => {
-    if (refreshKey !== undefined) {
-      setSelectedRowIds(new Set())
-    }
-  }, [refreshKey])
+  const selectedRowIds = useMemo(
+    () => (selectionState.refreshKey === refreshKey ? selectionState.ids : new Set<RowId>()),
+    [refreshKey, selectionState]
+  )
 
   const selectedRows = useMemo(
     () => rows.filter((row, index) => selectedRowIds.has(resolveRowId(row, index))),
@@ -128,18 +128,19 @@ const useDataGrid = <TData extends Record<string, unknown>,>({
       if (selectionMode === "none") {
         return
       }
-      setSelectedRowIds((prev) => {
-        const hasRow = prev.has(rowId)
+      setSelectionState((prev) => {
+        const current = prev.refreshKey === refreshKey ? prev.ids : new Set<RowId>()
+        const hasRow = current.has(rowId)
         if (selectionMode === "single") {
-          return hasRow ? new Set() : new Set([rowId])
+          return { refreshKey, ids: hasRow ? new Set() : new Set([rowId]) }
         }
-        const next = new Set(prev)
+        const next = new Set(current)
         if (hasRow) next.delete(rowId)
         else next.add(rowId)
-        return next
+        return { refreshKey, ids: next }
       })
     },
-    [selectionMode]
+    [refreshKey, selectionMode]
   )
 
   const allRowIds = useMemo(() => rows.map((row, index) => resolveRowId(row, index)), [resolveRowId, rows])
@@ -149,13 +150,14 @@ const useDataGrid = <TData extends Record<string, unknown>,>({
     if (selectionMode !== "multiple") {
       return
     }
-    setSelectedRowIds((previous) => {
-      const next = new Set(previous)
+    setSelectionState((prev) => {
+      const current = prev.refreshKey === refreshKey ? prev.ids : new Set<RowId>()
+      const next = new Set(current)
       if (allRowsSelected) allRowIds.forEach((id) => next.delete(id))
       else allRowIds.forEach((id) => next.add(id))
-      return next
+      return { refreshKey, ids: next }
     })
-  }, [allRowIds, allRowsSelected, selectionMode])
+  }, [allRowIds, allRowsSelected, refreshKey, selectionMode])
 
   const resolvedFooterActions = useMemo(() => {
     return footerActions.filter((action) => (action.isVisible ? action.isVisible(selectedRows) : true))

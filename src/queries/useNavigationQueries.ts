@@ -52,7 +52,7 @@ export type NavigationItem = {
 };
 
 type UserLinksQueryData = {
-  navigation: NavigationItem[];
+  navigation?: NavigationItem[] | null;
 };
 
 export function useUserLinks(token: string | null, client?: ApolloClient) {

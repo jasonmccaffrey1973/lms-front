@@ -245,6 +245,24 @@ border: 1px solid var(--app-border);
           font-weight: 700;
         }
         
+        .sort-direction-label {
+          font-size: 0.72rem;
+          font-weight: 600;
+          letter-spacing: 0.02em;
+          opacity: 0.85;
+          white-space: nowrap;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+
+          svg {
+            display: block;
+            inline-size: 1.25rem;
+            aspect-ratio: 1/1;
+            opacity: 0.66;
+          }
+        }
+
         .sort-indicator {
           position: relative;
           display: inline-flex;
