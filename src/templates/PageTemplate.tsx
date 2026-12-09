@@ -22,7 +22,7 @@ const PageTemplate = ({ children, showFooter = false }: PageTemplateProps) => {
         hasRightSidebar,
         closeRightSideBar,
     } = usePageTemplate()
-    const contextValue = useMemo(() => ({ setRightSidebarContent, openRightSideBar, rightSideBarOpen }), [setRightSidebarContent, openRightSideBar, rightSideBarOpen])
+    const contextValue = useMemo(() => ({ setRightSidebarContent, openRightSideBar, closeRightSideBar, rightSideBarOpen }), [setRightSidebarContent, openRightSideBar, closeRightSideBar, rightSideBarOpen])
 
     const rightSidebarRef = useRef<HTMLDivElement | null>(null)
 

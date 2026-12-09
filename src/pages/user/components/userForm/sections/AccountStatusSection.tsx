@@ -50,8 +50,8 @@ const AccountStatusSection = ({ user, userMeta, isViewMode }: AccountStatusSecti
         <p className="form-readonly-value">{emailVerifiedDisplay}</p>
       </div>
       <div className="form-group">
-        <label>2 Factor Status</label>
-        <p className="form-readonly-value">{twoFactorDisplay}</p>
+        <label htmlFor="two-factor-status">Two Factor Status</label>
+        <p id="two-factor-status" className="form-readonly-value">{twoFactorDisplay}</p>
       </div>
     </div>
   )

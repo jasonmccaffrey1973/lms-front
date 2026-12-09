@@ -7,7 +7,9 @@ import type { DeleteUserListItemProps, DeleteUsersProps } from "./deleteUsers.ty
 import useDeleteUsers from "./useDeleteUsers";
 
 const DeleteUserListItem = ({ user, removeFromDeleteList }: DeleteUserListItemProps) => {
-  const { id, name, email } = user;
+  const { id, firstName, lastName , email } = user;
+  
+  const name = `${firstName} ${lastName}`;
 
   return (
     <li>

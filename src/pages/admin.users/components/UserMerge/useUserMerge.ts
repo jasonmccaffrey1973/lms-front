@@ -12,6 +12,7 @@ import {
 } from "../../../../queries/useUsersQueries"
 import { USERS_CONNECTION_QUERY } from "../../../../sharedComponents/DataGrid/dataQueries/users.query"
 import type { UserDataGridRow } from "../../adminUsers.types"
+import { mapUserToRow } from "../../adminUsers.types"
 import type { MultiEditNavigationState, MultiEditSelectedUser } from "../../../user/user.types"
 import { MERGE_FIELD_DEFINITIONS } from "./userMerge.constants"
 import type {
@@ -21,6 +22,9 @@ import type {
   MergeFieldDefinition,
   MergeResolutionChoice,
 } from "./userMerge.types"
+
+const getUserDisplayName = (user: MergeCandidateUser["user"]): string =>
+  [user.givenName, user.familyName].filter(Boolean).join(" ").trim()
 
 const isEmptyValue = (value: unknown): boolean => {
   if (value === null || value === undefined || value === "") return true
@@ -34,7 +38,7 @@ const getCandidateFieldValue = (candidate: MergeCandidateUser, field: MergeField
   }
   switch (field.key) {
     case "name":
-      return candidate.user.name
+      return getUserDisplayName(candidate.user)
     case "username":
       return candidate.user.username ?? ""
     case "email":
@@ -147,7 +151,7 @@ const buildMergedUserPayload = (
         const combinedNotes = candidates
           .map((candidate) => {
             const val = getCandidateFieldValue(candidate, field)
-            return typeof val === "string" && val.trim() ? `[${candidate.user.name}]: ${val.trim()}` : null
+            return typeof val === "string" && val.trim() ? `[${getUserDisplayName(candidate.user)}]: ${val.trim()}` : null
           })
           .filter(Boolean)
           .join("\n\n")
@@ -310,7 +314,7 @@ const useUserMerge = () => {
           if (cancelled) return
           const existingIds = new Set(selectedUsers.map((item) => item.id))
           const nodes = (response.data?.users.edges ?? [])
-            .map((edge) => edge.node)
+            .map((edge) => mapUserToRow(edge.node))
             .filter((node) => !existingIds.has(node.id))
           setSearchResults(nodes)
         })

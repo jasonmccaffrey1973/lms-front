@@ -33,7 +33,7 @@ const createUserBulkActions = <TUser extends MultiEditSelectedUser>({
       onClick: (selectedUsers) => {
         if (selectedUsers.length === 0) return
         const navigationState: MultiEditNavigationState = {
-          selectedUsers: selectedUsers.map(({ id, name, email }) => ({ id, name, email })),
+          selectedUsers: selectedUsers.map(({ id, firstName, lastName, email }) => ({ id, firstName, lastName, email })),
         }
         navigate(`/admin/user/${selectedUsers[0].id}/edit`, { state: navigationState })
       },
@@ -49,7 +49,7 @@ const createUserBulkActions = <TUser extends MultiEditSelectedUser>({
       onClick: (selectedUsers) => {
         if (selectedUsers.length < 2) return
         const navigationState: MultiEditNavigationState = {
-          selectedUsers: selectedUsers.map(({ id, name, email }) => ({ id, name, email })),
+          selectedUsers: selectedUsers.map(({ id, firstName, lastName, email }) => ({ id, firstName, lastName, email })),
         }
         navigate("/admin/users/merge", { state: navigationState })
       },

@@ -7,7 +7,8 @@ import type { USER_FORM_TAB_KEYS } from "./user.constants"
 type UserFormMode = "view" | "edit" | "create"
 
 type UserFormValues = {
-  name: string
+  firstName: string
+  lastName: string
   username: string
   email: string
   password: string
@@ -39,6 +40,8 @@ type UserPhysicalAddress = {
 }
 
 type UserFormSubmitPayload = (AdminCreateUserInput | AdminUpdateUserInput) & {
+  firstName?: string
+  lastName?: string
   profilePhone?: string
   profilePhoneNumbers?: UserPhoneNumber[]
   profileAddresses?: UserPhysicalAddress[]
@@ -70,7 +73,8 @@ type UserFormProps = {
 
 type MultiEditSelectedUser = {
   id: string
-  name: string
+  firstName: string
+  lastName: string
   email: string
 }
 
@@ -79,7 +83,7 @@ type MultiEditNavigationState = {
 }
 
 type UserProfileField = {
-  field: "name" | "username" | "email"
+  field: "firstName" | "lastName" | "email" | "username" | "password" | "phone" | "address" | "username" | "email"
   label: string
   type: "text" | "email"
   autoComplete: string
@@ -88,8 +92,7 @@ type UserProfileField = {
   pattern?: string
 }
 
-const USER_PROFILE_FIELDS: UserProfileField[] = [
-  { field: "name", label: "Name", type: "text", autoComplete: "name", maxLength: 255 },
+const USER_PROFILE_FIELDS: UserProfileField[] = [  
   {
     field: "username",
     label: "Username",

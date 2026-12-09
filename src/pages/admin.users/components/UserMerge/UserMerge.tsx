@@ -133,15 +133,15 @@ const UserMerge = () => {
                             aria-pressed={primaryUserId === candidate.user.id}
                             onClick={() => setPrimaryUserId(candidate.user.id)}
                             >
-                            <span>{candidate.user.name}</span>
+                            <span>{candidate.user.givenName} {candidate.user.familyName}</span>
                             <small>{candidate.user.email}</small>
                             </Button>
                             <Button
                             type="button"
                             color="transparent"
                             className="remove-candidate-button"
-                            aria-label={`Remove ${candidate.user.name} from merge`}
-                            title={`Remove ${candidate.user.name} from merge`}
+                            aria-label={`Remove ${candidate.user.givenName} ${candidate.user.familyName} from merge`}
+                            title={`Remove ${candidate.user.givenName} ${candidate.user.familyName} from merge`}
                             onClick={() => removeCandidateUser(candidate.user.id)}
                             >
                             <SVGIcon icon="close" />
@@ -214,7 +214,7 @@ const UserMerge = () => {
                                             aria-pressed={selectedChoice === candidate.user.id}
                                             onClick={() => setFieldResolution(comparison.field.key, candidate.user.id)}
                                         >
-                                            <small>{candidate.user.name}</small>
+                                            <small>{candidate.user.givenName} {candidate.user.familyName}</small>
                                             <span>{comparison.displayByUserId[candidate.user.id]}</span>
                                         </Button>
                                         ))}

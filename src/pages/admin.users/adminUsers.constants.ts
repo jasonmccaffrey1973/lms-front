@@ -11,10 +11,15 @@ const DATAGRID_COLUMNS: Record<string, AdminUsersColumn> = {
         header: "ID",
         visible: false,
     },
-    name: {
-        key: "name",
-        header: "Name",
-        sortField: "NAME",
+    // name: {
+    //     key: "name",
+    //     header: "Name",
+    //     sortField: "NAME",
+    // },
+    firstName: {
+        key: "firstName",
+        header: "First Name",
+        sortField: "GIVEN_NAME",
     },
     lastName: {
         key: "lastName",

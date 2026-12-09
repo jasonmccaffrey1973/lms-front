@@ -27,6 +27,7 @@ export type GraphQLUser = {
 export type UserDataGridRow = {
   id: string
   name: string
+  firstName?: string
   lastName?: string
   email: string
   __typename?: string
@@ -129,6 +130,7 @@ export const mapUserToRow = (
   name: [user.givenName, user.familyName]
     .filter(Boolean)
     .join(" "),
+  firstName: user.givenName ?? "",
   lastName: user.familyName ?? "",
   email: user.email,
   __typename: user.__typename,

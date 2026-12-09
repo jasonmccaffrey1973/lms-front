@@ -1,12 +1,20 @@
 import type { UserFormField, UserFormFieldConfig } from "./user.types"
 
 const USER_FORM_FIELDS: Record<UserFormField, UserFormFieldConfig> = {
-  name: {
-    label: "Name",
+  firstName: {
+    label: "First Name",
     type: "text",
-    placeholder: "Enter the user's name",
+    placeholder: "Enter the user's first name",
     required: true,
-    autoComplete: "name",
+    autoComplete: "given-name",
+    maxLength: 255,
+  },
+  lastName: {
+    label:  "Last Name",
+    type: "text",
+    placeholder: "Enter the user's last name",
+    required: true,
+    autoComplete: "family-name",
     maxLength: 255,
   },
   username: {

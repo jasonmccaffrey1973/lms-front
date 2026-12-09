@@ -45,8 +45,15 @@ const SecuritySection = ({
     onRevokeUserRoleAssignment,
   })
 
+  console.log('USER::: ', user);
+  
+
   return (
+
     <div className="add-user-form">
+
+
+
       <div className="form-group form-group-email">
         <label>Assigned roles</label>
         <div>

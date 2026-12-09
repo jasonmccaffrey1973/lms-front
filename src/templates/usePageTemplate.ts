@@ -13,7 +13,7 @@ const usePageTemplate = () => {
 
     const toggleRightSideBar = () => setRightSideBarOpen((isOpen) => !isOpen)
 
-    const closeRightSideBar = () => setRightSideBarOpen(false)
+    const closeRightSideBar = useCallback(() => setRightSideBarOpen(false), [])
 
     const openRightSideBar = useCallback(() => setRightSideBarOpen(true), [])
 

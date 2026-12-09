@@ -170,6 +170,31 @@ const StyledPageTemplate = styled.div`
                 inline-size: 24rem;
                 box-sizing: border-box;
                 overflow-x: hidden;
+                overflow-y: auto;
+
+                .filters-header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    border-block-end: 1px solid var(--app-border);
+
+                    button {
+                        background: transparent;
+                        border: none;
+                        cursor: pointer;
+
+                        svg {
+                            aspect-ratio: 1 / 1;
+                            block-size: 1.25rem;
+                            fill: currentColor;
+                        }
+                    
+                        &:hover {
+                            opacity: 0.7;
+                        }
+                    }
+                }
+
 
                 .datagrid-filters-panel,
                 .datagrid-filters-panel__fields {

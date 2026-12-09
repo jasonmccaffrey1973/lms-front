@@ -13,7 +13,8 @@ import { USER_FORM_TAB_KEYS } from "./user.constants"
  ** ============================================================================================ */
 const useUserForm = ({ mode, user, onSubmit }: UseUserFormProps) => {
     const getInitialValues = (): UserFormValues => ({
-        name: user?.name ?? "",
+        firstName: user?.givenName ?? "",
+        lastName: user?.familyName ?? "",
         username: user?.username ?? "",
         email: user?.email ?? "",
         password: "",
@@ -23,16 +24,16 @@ const useUserForm = ({ mode, user, onSubmit }: UseUserFormProps) => {
     /** ----------------------------------------------------------------------------------------
      * Get the initial values for the form based on the current user.
      ** ---------------------------------------------------------------------------------------- */
-    const valuesKey = `${mode}:${user?.name ?? ""}:${user?.username ?? ""}:${user?.email ?? ""}`
+    const valuesKey = `${mode}:${user?.givenName ?? ""}:${user?.familyName ?? ""}:${user?.username ?? ""}:${user?.email ?? ""}`
 
     const getTitle = () => {
         switch (mode) {
             case "view":
-                return user?.name ?? ""
+                return user?.givenName + " " + (user?.familyName ?? "")
             case "create":
                 return "Create User"
             case "edit":
-                return "Edit User - " + (user?.name ?? "")
+                return "Edit User - " + (user?.givenName + " " + (user?.familyName ?? ""))
             default:
                 return ""
         }
@@ -151,7 +152,10 @@ const useUserForm = ({ mode, user, onSubmit }: UseUserFormProps) => {
         try {
         if (mode === "create") {
             await onSubmit({
-            name: values.name,
+            firstName: values.firstName,
+            lastName: values.lastName,
+            profilePhone,
+            name: `${values.firstName} ${values.lastName}`.trim(),
             username: values.username,
             email: values.email,
             password: values.password,
@@ -162,10 +166,12 @@ const useUserForm = ({ mode, user, onSubmit }: UseUserFormProps) => {
             const parsedAddresses = parseJsonArray<UserPhysicalAddress>("profile_addresses", profileAddresses)
 
             await onSubmit({
-            name: values.name,
+            firstName: values.firstName,
+            lastName: values.lastName,
             username: values.username,
             email: values.email,
             profilePhone,
+            name: `${values.firstName} ${values.lastName}`.trim(),
             profilePhoneNumbers: parsedPhoneNumbers,
             profileAddresses: parsedAddresses,
             profileTimezone,

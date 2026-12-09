@@ -370,4 +370,26 @@ form {
     }
 `
 
-export { StyledUserForm }
+const StyledSecurityRolesWrapper = styled.div`
+block-size: 100%;
+inline-size: 100%;
+display: grid;
+grid-template-rows: auto 1fr auto;
+grid-template-areas:
+    "security-roles-header"
+    "security-roles-content"
+    "security-roles-footer";
+
+    .roles-header{
+        grid-area: security-roles-header;
+    }
+    .roles-body{
+        grid-area: security-roles-content;
+        overflow-y: auto;
+    }
+    .roles-footer{
+        grid-area: security-roles-footer;
+    }
+`
+
+export { StyledUserForm, StyledSecurityRolesWrapper }

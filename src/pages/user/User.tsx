@@ -134,7 +134,7 @@ const User = ({ mode }: UserPageProps) => {
   const rawSelectionState = (location.state ?? null) as MultiEditNavigationState | null
   const selectedUsersFromState = rawSelectionState?.selectedUsers ?? []
   const selectedUsersForEdit: MultiEditSelectedUser[] = selectedUsersFromState.filter((selectedUser) =>
-    Boolean(selectedUser?.id && selectedUser?.name && selectedUser?.email)
+    Boolean(selectedUser?.id && selectedUser?.firstName && selectedUser?.lastName && selectedUser?.email)
   )
 
   const handleSelectEditUser = (selectedUserId: string) => {

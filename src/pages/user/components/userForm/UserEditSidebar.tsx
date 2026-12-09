@@ -32,7 +32,7 @@ const UserEditSidebar = ({ selectedUsers, activeUserId, onSelectUser, actions = 
                   onClick={() => onSelectUser(selectedUser.id)}
                   aria-selected={isActive}
                 >
-                  <span>{selectedUser.name}</span>
+                  <span>{selectedUser.firstName} {selectedUser.lastName}</span>
                   <small>{selectedUser.email}</small>
                 </Button>
               </li>

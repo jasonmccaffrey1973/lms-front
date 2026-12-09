@@ -79,7 +79,7 @@ const UserForm = ({
           <h2 className="title">{title}</h2>
           <Render if={mode === "edit"}>
             <Button type="button" color="primary" onClick={onEdit}>
-              <div className="svg-wrapper"><SVGIcon icon="profile" aria-hidden="true" /></div> Impersonate {user?.givenName + " " + (user?.familyName ?? "")}
+              <div className="svg-wrapper"><SVGIcon icon="profile" aria-hidden="true" /></div> {`Impersonate ${user?.givenName + " " + (user?.familyName ?? "")}`}
             </Button>
           </Render>
         </div> 

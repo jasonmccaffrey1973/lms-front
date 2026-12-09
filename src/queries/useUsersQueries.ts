@@ -196,7 +196,8 @@ export const USER_GQL = gql`
   query User($id: ID!) {
     user(id: $id) {
       id
-      name
+      givenName
+      familyName
       username
       email
       email_verified_at

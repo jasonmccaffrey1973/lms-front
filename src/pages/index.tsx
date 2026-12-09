@@ -12,7 +12,9 @@ import Profile from "./profile/Profile";
 import ProfileSettings from "./profile/settings/ProfileSettings";
 import AdminUsers from "./admin.users/AdminUsers";
 import User from "./user/User";
-import UserMerge from "./admin.users/components/UserMerge/UserMerge"; 
+import UserMerge from "./admin.users/components/UserMerge/UserMerge";
+import Organizations from "./organizations/Organizations";
+import Roles from "./roles/Roles";
 
 
-export { Dashboard, Login, LogoutPage, ErrorPage, About, Analytics, Contact, Reports, Settings, Profile, ProfileSettings, AdminUsers, User, UserMerge };
+export { Dashboard, Login, LogoutPage, ErrorPage, About, Analytics, Contact, Reports, Settings, Profile, ProfileSettings, AdminUsers, User, UserMerge, Organizations, Roles };

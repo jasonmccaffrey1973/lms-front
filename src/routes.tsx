@@ -1,6 +1,37 @@
 import { Navigate, Route, Routes } from "react-router-dom"
-import { Dashboard, Login, LogoutPage, ErrorPage, About, Analytics, Contact, Reports, Settings, Profile, ProfileSettings, AdminUsers, User, UserMerge } from './pages';
-import { Editor, VideoProduction, MediaManager } from './applications';
+/**
+ * Imports for Pages in the Application 
+ * 
+ * @author [Jason McCaffrey](https://github.com/jasonmccaffrey1973)
+ */
+
+import {
+	Dashboard,
+	Login,
+	LogoutPage,
+	ErrorPage,
+	About,
+	Analytics,
+	Contact,
+	Reports,
+	Settings,
+	Profile,
+	ProfileSettings,
+	AdminUsers,
+	User,
+	UserMerge,
+	Organizations,
+	Roles
+} from './pages';
+
+/**
+ * Imports for SubApplications in the Application 
+ */
+import { 
+	Editor,
+	VideoProduction,
+	MediaManager 
+} from './applications';
 
 import { useAuth } from "./auth"
 
@@ -44,7 +75,7 @@ const AppRoutes = () => {
 			{/* ADMINISTRATION PAGES */}
 			<Route path="/admin" element={ isAuthenticated ? <Dashboard /> : <Navigate to="/login" replace />} />
 			<Route path="/admin/users" element={ isAuthenticated ? <AdminUsers /> : <Navigate to="/login" replace />} />
-			<Route path="/admin/roles" element={ isAuthenticated ? <Dashboard /> : <Navigate to="/login" replace />} />
+			<Route path="/admin/roles" element={ isAuthenticated ? <Roles /> : <Navigate to="/login" replace />} />
 			<Route path="/admin/permissions" element={ isAuthenticated ? <Dashboard /> : <Navigate to="/login" replace />} />
 			<Route path="/admin/courses" element={ isAuthenticated ? <Dashboard /> : <Navigate to="/login" replace />} />
 			<Route path="/admin/chapters" element={ isAuthenticated ? <Dashboard /> : <Navigate to="/login" replace />} />
@@ -54,6 +85,7 @@ const AppRoutes = () => {
 			<Route path="/admin/user/:userId/edit" element={ isAuthenticated ? <User mode="edit" /> : <Navigate to="/login" replace />} />
 			<Route path="/admin/user/:userId" element={ isAuthenticated ? <User mode="view" /> : <Navigate to="/login" replace />} />
 			<Route path="/admin/users/merge" element={ isAuthenticated ? <UserMerge /> : <Navigate to="/login" replace />} />
+			<Route path="/admin/organizations" element={ isAuthenticated ? <Organizations /> : <Navigate to="/login" replace />} />
 			
 
 			

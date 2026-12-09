@@ -20,7 +20,7 @@ const useDataGrid = <TData extends Record<string, unknown>,>({
   footerActions = [],
   refreshKey,
 }: DataGridProps<TData>) => {
-  const { setRightSidebarContent, openRightSideBar } = useRightSidebar()
+  const { setRightSidebarContent, openRightSideBar, closeRightSideBar } = useRightSidebar()
   const {
     searchValue,
     debouncedSearchValue,
@@ -189,8 +189,9 @@ const useDataGrid = <TData extends Record<string, unknown>,>({
         search: debouncedSearchValue,
         prefetchFacetOptions: hasLoadedInitialPage,
         fetchFacetOptions,
+        closeRightSideBar,
       }),
-    [availableFilterFields, debouncedSearchValue, fetchFacetOptions, filters, hasLoadedInitialPage, setFieldFilter]
+    [availableFilterFields, debouncedSearchValue, fetchFacetOptions, filters, hasLoadedInitialPage, setFieldFilter, closeRightSideBar]
   )
 
   useEffect(() => {
@@ -235,6 +236,7 @@ const useDataGrid = <TData extends Record<string, unknown>,>({
     enableColumnVisibilityToggle,
     emptyMessage,
     openFilters: openRightSideBar,
+    closeFilters: closeRightSideBar,
     newRecord,
   }
 }
