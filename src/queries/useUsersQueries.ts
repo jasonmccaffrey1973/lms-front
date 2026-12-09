@@ -36,6 +36,8 @@ export type UserRoleAssignment = {
 }
 
 export type User = {
+  lastName: ReactNode
+  firstName: ReactNode
   id: string
   givenName: string | null
   familyName: string | null
