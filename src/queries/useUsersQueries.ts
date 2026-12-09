@@ -1,6 +1,7 @@
 import { gql } from "@apollo/client"
 import type { TypedDocumentNode } from "@apollo/client"
 import { useQuery } from "@apollo/client/react"
+import type { ReactNode } from "react"
 
 export type UserActivity = {
   id: string
