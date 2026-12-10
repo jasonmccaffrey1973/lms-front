@@ -22,6 +22,9 @@ type UserPhoneNumber = {
   isPrimary?: boolean
   isDefault?: boolean
   archived: boolean
+  contactName?: string
+  contactEmail?: string
+  contactPhone?: string
 }
 
 type UserPhysicalAddress = {
@@ -37,6 +40,9 @@ type UserPhysicalAddress = {
   isPrimary?: boolean
   isDefault?: boolean
   archived: boolean
+  contactName?: string
+  contactEmail?: string
+  contactPhone?: string
 }
 
 type UserFormSubmitPayload = (AdminCreateUserInput | AdminUpdateUserInput) & {

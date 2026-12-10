@@ -90,7 +90,10 @@ label {
     .user-address-city,
     .user-address-state,
     .user-address-postal,
-    .user-address-country {
+    .user-address-country,
+    .user-address-contact-name,
+    .user-address-contact-email,
+    .user-address-contact-phone {
         min-inline-size: 0;
     }
 
@@ -115,6 +118,13 @@ label {
     .user-address-country {
         grid-area: user-address-country;
     }
+    .user-address-contact-name {
+        grid-column: span 2;
+    }
+    .user-address-contact-email,
+    .user-address-contact-phone {
+        grid-column: span 1;
+    }
 
     .user-address-type-select > div,
     .user-address-state-select > div,
@@ -128,7 +138,8 @@ label {
     .user-address-street-input > input,
     .user-address-two-input > input,
     .user-address-city-input > input,
-    .user-address-postal-input > input {
+    .user-address-postal-input > input,
+    .user-address-contact-input > input {
         block-size: var(--address-control-height);
         font-size: var(--address-control-font-size);
     }

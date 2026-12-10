@@ -57,6 +57,9 @@ export type Role = {
   key: string
   label: string
   description: string | null
+  role_type?: string
+  organization_id?: string | null
+  is_active?: boolean
   created_at: string
   updated_at: string
 }
@@ -319,6 +322,9 @@ export const ROLES_GQL = gql`
       key
       label
       description
+      role_type
+      organization_id
+      is_active
       created_at
       updated_at
     }

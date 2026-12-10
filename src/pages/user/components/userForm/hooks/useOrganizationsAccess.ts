@@ -66,11 +66,16 @@ const useOrganizationsAccess = ({
     [assignedAssignments]
   )
 
+  const allowedRoleIds = useMemo(() => {
+    const ids = organizationsQuery.availableRoleIdsByOrganizationId[effectiveOrganizationId]
+    return ids ? new Set(ids) : null
+  }, [effectiveOrganizationId, organizationsQuery.availableRoleIdsByOrganizationId])
+
   const availableOptions: TwoColumnSelectOption[] = useMemo(
     () => roles
-      .filter((role) => !assignedRoleIds.has(role.id))
+      .filter((role) => !assignedRoleIds.has(role.id) && (!allowedRoleIds || allowedRoleIds.has(role.id)))
       .map((role) => ({ value: role.id, label: role.label })),
-    [roles, assignedRoleIds]
+    [allowedRoleIds, roles, assignedRoleIds]
   )
 
   const assignedOptions: TwoColumnSelectOption[] = useMemo(

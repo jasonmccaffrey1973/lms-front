@@ -14,6 +14,8 @@ type AddUserAddressProps = {
   onArchiveAddress?: (index: number) => void
   onSetPrimaryAddress?: (index: number) => void
   isViewMode?: boolean
+  showContactPerson?: boolean
+  title?: string
 }
 
 export type { AddUserAddressItem, UseAddUserAddressProps, AddUserAddressProps }

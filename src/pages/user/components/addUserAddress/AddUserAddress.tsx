@@ -14,6 +14,8 @@ const AddUserAddress = ({
   onArchiveAddress,
   onSetPrimaryAddress,
   isViewMode,
+  showContactPerson = false,
+  title = "Addresses",
 }: AddUserAddressProps) => {
   const { addNewUserAddress, sortedAddressList, sortedAddressTypes } = useAddUserAddress({
     addressList,
@@ -26,7 +28,7 @@ const AddUserAddress = ({
   return (
     <StyledAddUserAddressWrapper>
       <div className="add-address-header">
-        <h2 className="add-address-title">Addresses</h2>
+        <h2 className="add-address-title">{title}</h2>
         <Button className="add-address-button" type="button" color="primary" onClick={addNewUserAddress} disabled={isViewMode}>
           <span className="svg-wrapper">
             <SVGIcon icon="plus" />
@@ -152,6 +154,39 @@ const AddUserAddress = ({
                   disabled={isViewMode}
                 />
               </li>
+              {showContactPerson ? (
+                <>
+                  <li className="user-address-contact-name">
+                    <Input
+                      className="user-address-contact-input"
+                      label="Location Contact"
+                      onChange={(value) => (index >= 0 ? onUpdateAddress?.(index, { contactName: value }) : undefined)}
+                      value={address.contactName ?? ""}
+                      disabled={isViewMode}
+                    />
+                  </li>
+                  <li className="user-address-contact-email">
+                    <Input
+                      className="user-address-contact-input"
+                      type="email"
+                      label="Contact Email"
+                      onChange={(value) => (index >= 0 ? onUpdateAddress?.(index, { contactEmail: value }) : undefined)}
+                      value={address.contactEmail ?? ""}
+                      disabled={isViewMode}
+                    />
+                  </li>
+                  <li className="user-address-contact-phone">
+                    <Input
+                      className="user-address-contact-input"
+                      type="tel"
+                      label="Contact Phone"
+                      onChange={(value) => (index >= 0 ? onUpdateAddress?.(index, { contactPhone: value }) : undefined)}
+                      value={address.contactPhone ?? ""}
+                      disabled={isViewMode}
+                    />
+                  </li>
+                </>
+              ) : null}
             </ul>
           </li>
         ))}
