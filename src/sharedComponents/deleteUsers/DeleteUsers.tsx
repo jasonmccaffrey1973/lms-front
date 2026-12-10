@@ -8,8 +8,8 @@ import useDeleteUsers from "./useDeleteUsers";
 
 const DeleteUserListItem = ({ user, removeFromDeleteList }: DeleteUserListItemProps) => {
   const { id, firstName, lastName , email } = user;
-  
-  const name = `${firstName} ${lastName}`;
+
+  const name = [firstName, lastName].filter(Boolean).join(" ");
 
   return (
     <li>

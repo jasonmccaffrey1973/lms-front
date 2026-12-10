@@ -6,7 +6,10 @@ import UserForm from "./components/userForm/UserForm"
 
 const savedUser: User = {
   id: "user-1",
-  name: "Pat Smith",
+  givenName: "Pat",
+  familyName: "Smith",
+  suffix: null,
+  title: null,
   username: "pat_smith",
   email: "pat@example.test",
   email_verified_at: null,
@@ -20,8 +23,8 @@ const savedUser: User = {
 
 const availableRoles: Role[] = []
 const selectedUsersForEdit: MultiEditSelectedUser[] = [
-  { id: "user-1", name: "Pat Smith", email: "pat@example.test" },
-  { id: "user-2", name: "Alex Doe", email: "alex@example.test" },
+  { id: "user-1", firstName: "Pat", lastName: "Smith", email: "pat@example.test" },
+  { id: "user-2", firstName: "Alex", lastName: "Doe", email: "alex@example.test" },
 ]
 
 const userFormProps = {
@@ -67,7 +70,8 @@ describe("UserForm", () => {
       />
     )
 
-    expect(markup).toContain('name="name"')
+    expect(markup).toContain('name="firstName"')
+    expect(markup).toContain('name="lastName"')
     expect(markup).toContain('name="username"')
     expect(markup).toContain('name="email"')
     expect(markup).toContain('name="password"')
@@ -100,7 +104,8 @@ describe("UserForm", () => {
       />
     )
 
-    expect(markup).toContain('value="Pat Smith"')
+    expect(markup).toContain('value="Pat"')
+    expect(markup).toContain('value="Smith"')
     expect(markup).toContain('value="pat_smith"')
     expect(markup).toContain('value="pat@example.test"')
     expect(markup).toContain("Save Changes")
@@ -132,6 +137,6 @@ describe("UserForm", () => {
     expect(markup).toContain("Account Status")
     expect(markup).toContain("Activity &amp; Audit")
     expect(markup).toContain("Admin Notes")
-    expect(markup).toContain("Security")
+    expect(markup).toContain("Organizations &amp; Access")
   })
 })

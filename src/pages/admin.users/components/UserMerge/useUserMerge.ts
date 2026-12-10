@@ -256,7 +256,8 @@ const useUserMerge = () => {
           apolloClient.query({ query: USER_META_GQL, variables: { userId: selected.id }, fetchPolicy: "network-only" }),
         ])
         if (!userRes.data?.user) {
-          throw new Error(`Unable to load user ${selected.name || selected.id}.`)
+          const selectedName = [selected.firstName, selected.lastName].filter(Boolean).join(" ")
+          throw new Error(`Unable to load user ${selectedName || selected.id}.`)
         }
         return {
           user: userRes.data.user,
@@ -335,7 +336,7 @@ const useUserMerge = () => {
   const addCandidateUser = (row: UserDataGridRow) => {
     setSelectedUsers((prev) => {
       if (prev.some((item) => item.id === row.id)) return prev
-      return [...prev, { id: row.id, name: row.name, email: row.email }]
+      return [...prev, { id: row.id, firstName: row.firstName, lastName: row.lastName, email: row.email }]
     })
     setAddUserSearch("")
     setSearchResults([])

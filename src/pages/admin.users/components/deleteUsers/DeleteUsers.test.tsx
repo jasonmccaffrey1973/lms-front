@@ -5,8 +5,8 @@ import type { UserDataGridRow } from "../../adminUsers.types";
 import DeleteUsers from "./DeleteUsers";
 
 const sampleUsers: UserDataGridRow[] = [
-  { id: "user-1", name: "Pat Smith", email: "pat@example.test" },
-  { id: "user-2", name: "Alex Doe", email: "alex@example.test" },
+  { id: "user-1", name: "Pat Smith", firstName: "Pat", lastName: "Smith", email: "pat@example.test" },
+  { id: "user-2", name: "Alex Doe", firstName: "Alex", lastName: "Doe", email: "alex@example.test" },
 ];
 
 const createControls = (isDialogOpen = true) => ({

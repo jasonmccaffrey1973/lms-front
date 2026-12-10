@@ -2,8 +2,8 @@ import type { dialogComponentProps } from "../dialog/dialog.types";
 
 type DeleteUser = {
   id: string
-  firstName: string
-  lastName: string
+  firstName?: string
+  lastName?: string
   email: string
 }
 

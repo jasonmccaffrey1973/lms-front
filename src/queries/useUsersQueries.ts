@@ -1,7 +1,6 @@
 import { gql } from "@apollo/client"
 import type { TypedDocumentNode } from "@apollo/client"
 import { useQuery } from "@apollo/client/react"
-import type { ReactNode } from "react"
 
 export type UserActivity = {
   id: string
@@ -37,8 +36,6 @@ export type UserRoleAssignment = {
 }
 
 export type User = {
-  lastName: ReactNode
-  firstName: ReactNode
   id: string
   givenName: string | null
   familyName: string | null

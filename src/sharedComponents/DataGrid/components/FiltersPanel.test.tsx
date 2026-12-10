@@ -11,6 +11,7 @@ describe("FiltersPanel", () => {
         setFieldFilter={vi.fn()}
         search=""
         prefetchFacetOptions={false}
+        closeRightSideBar={vi.fn()}
       />
     )
 
@@ -26,6 +27,7 @@ describe("FiltersPanel", () => {
         setFieldFilter={vi.fn()}
         search=""
         prefetchFacetOptions={false}
+        closeRightSideBar={vi.fn()}
       />
     )
 

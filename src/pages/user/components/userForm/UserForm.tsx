@@ -9,7 +9,7 @@ import ProfileContactSection from "./sections/ProfileContactSection"
 import AccountStatusSection from "./sections/AccountStatusSection"
 import ActivityAuditSection from "./sections/ActivityAuditSection"
 import AdminNotesSection from "./sections/AdminNotesSection"
-import SecuritySection from "./sections/SecuritySection"
+import OrganizationsAccessSection from "./sections/OrganizationsAccessSection"
 import UserEditSidebar from "./UserEditSidebar"
 import SVGIcon from "../../../../sharedComponents/SVG/SVGIcon"
 
@@ -133,7 +133,7 @@ const UserForm = ({
               {mode === "create" ? (
                 <p className="grid-state">Security roles and overrides are available after user creation.</p>
               ) : (
-                <SecuritySection
+                <OrganizationsAccessSection
                   user={user}
                   roles={roles}
                   isViewMode={isViewMode}

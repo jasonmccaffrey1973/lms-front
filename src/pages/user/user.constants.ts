@@ -104,7 +104,7 @@ const USER_FORM_TABS = {
   [USER_FORM_TAB_KEYS.ACCOUNT_STATUS]: { label: "Account Status" },
   [USER_FORM_TAB_KEYS.ACTIVITY_AUDIT]: { label: "Activity & Audit" },
   [USER_FORM_TAB_KEYS.ADMIN_NOTES]: { label: "Admin Notes" },
-  [USER_FORM_TAB_KEYS.SECURITY]: { label: "Security" },
+  [USER_FORM_TAB_KEYS.SECURITY]: { label: "Organizations & Access" },
 }
 
 export { USER_FORM_FIELDS, USER_FORM_TAB_KEYS, USER_FORM_TABS, EDIT_USER_BULK_ACTIONS }

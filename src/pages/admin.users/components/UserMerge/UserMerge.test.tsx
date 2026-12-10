@@ -7,7 +7,10 @@ import type { MergeCandidateUser } from "./userMerge.types";
 
 const createUser = (overrides: Partial<User> = {}): User => ({
   id: "user-1",
-  name: "Pat Smith",
+  givenName: "Pat",
+  familyName: "Smith",
+  suffix: null,
+  title: null,
   username: "pat_smith",
   email: "pat@example.test",
   email_verified_at: null,
@@ -36,7 +39,8 @@ describe("UserMerge helpers", () => {
       {
         user: createUser({
           id: "u1",
-          name: "Pat Smith",
+          givenName: "Pat",
+          familyName: "Smith",
           username: "pat1",
           email: "pat1@example.test",
           roles: [{ id: "r1", key: "admin", label: "Admin", description: null, created_at: "", updated_at: "" }],
@@ -49,7 +53,8 @@ describe("UserMerge helpers", () => {
       {
         user: createUser({
           id: "u2",
-          name: "Pat Smith",
+          givenName: "Pat",
+          familyName: "Smith",
           username: "pat2",
           email: "pat2@example.test",
           roles: [{ id: "r2", key: "editor", label: "Editor", description: null, created_at: "", updated_at: "" }],
@@ -77,7 +82,8 @@ describe("UserMerge helpers", () => {
       {
         user: createUser({
           id: "u1",
-          name: "Pat One",
+          givenName: "Pat One",
+          familyName: null,
           username: "pat1",
           email: "pat1@example.test",
           roles: [{ id: "r1", key: "admin", label: "Admin", description: null, created_at: "", updated_at: "" }],
@@ -90,7 +96,8 @@ describe("UserMerge helpers", () => {
       {
         user: createUser({
           id: "u2",
-          name: "Pat Two",
+          givenName: "Pat Two",
+          familyName: null,
           username: "pat2",
           email: "pat2@example.test",
           roles: [{ id: "r2", key: "editor", label: "Editor", description: null, created_at: "", updated_at: "" }],
@@ -129,8 +136,8 @@ describe("UserEditSidebar actions", () => {
     const markup = renderToStaticMarkup(
       <UserEditSidebar
         selectedUsers={[
-          { id: "u1", name: "Pat One", email: "pat1@example.test" },
-          { id: "u2", name: "Pat Two", email: "pat2@example.test" },
+          { id: "u1", firstName: "Pat One", email: "pat1@example.test" },
+          { id: "u2", firstName: "Pat Two", email: "pat2@example.test" },
         ]}
         activeUserId="u1"
         onSelectUser={vi.fn()}

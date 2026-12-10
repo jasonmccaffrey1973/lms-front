@@ -12,6 +12,7 @@ describe("DataGrid", () => {
           value={{
             setRightSidebarContent: vi.fn(),
             openRightSideBar: vi.fn(),
+            closeRightSideBar: vi.fn(),
             rightSideBarOpen: false,
           }}
         >
@@ -30,6 +31,7 @@ describe("DataGrid", () => {
           value={{
             setRightSidebarContent: vi.fn(),
             openRightSideBar: vi.fn(),
+            closeRightSideBar: vi.fn(),
             rightSideBarOpen: false,
           }}
         >
