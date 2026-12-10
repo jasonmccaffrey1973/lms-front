@@ -1,15 +1,18 @@
 import styled from "styled-components"
 
 const StyledTwoColumnSelect = styled.div`
+--_form-element-background: light-dark(var(--clr-background-light), var(--editor-surface));
+--_two-column-height: 14rem;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     grid-template-areas:
         "available actions assigned";
-    align-items: start;
     gap: 1.5rem;
+    min-block-size: var(--_two-column-height);
 
     .two-column-select__panel {
         display: grid;
+        grid-template-rows: auto 1fr;
         gap: 0.5rem;
         min-inline-size: 0;
     }
@@ -35,35 +38,42 @@ const StyledTwoColumnSelect = styled.div`
     .two-column-select__list {
         display: grid;
         gap: 0.5rem;
+        background: var(--_form-element-background);
         margin: 0;
-        padding: 0;
+        padding: 0.25rem 0.125rem;
         list-style: none;
+        overflow-y: auto;
+        border: 1px solid hsl(from currentColor h s l / 0.25);
+        border-radius: 0.375rem;
+        overflow: hidden;
+        max-height: calc(var(--_two-column-height) * 3/2);
+        overflow-y: auto;
+
     }
 
     .two-column-select__option {
         padding: 0.75rem 1rem;
-        border: 1px solid hsl(from currentColor h s l / 0.25);
-        border-radius: 0.375rem;
         background: transparent;
         cursor: pointer;
         user-select: none;
+        block-size: fit-content;
+        border: 1px solid transparent;
+        transition: background-color 250ms ease, border-color 250ms ease;
 
-        &:hover {
-            border-color: hsl(from currentColor h s l / 0.5);
-        }
-
-        &:focus-visible {
-            outline: 2px solid hsl(213 94% 68%);
-            outline-offset: 1px;
+        &:hover, &:focus-visible {
+            background-color: hsl(from currentColor h s l / 0.1);
+            border-color: hsl(from var(--clr-primary) h s l / 0.9);
+            outline: none;
         }
 
         &.is-selected {
-            border-color: hsl(213 94% 68%);
-            background: hsl(213 94% 96%);
+            background-color: hsl(from var(--clr-primary) h s l / 0.75);
+            color: var(--clr-text-light);
         }
     }
 
     .two-column-select__empty {
+        background: var(--_form-element-background);
         padding: 0.75rem 1rem;
         border: 1px dashed hsl(from currentColor h s l / 0.25);
         border-radius: 0.375rem;
@@ -74,9 +84,9 @@ const StyledTwoColumnSelect = styled.div`
     .two-column-select__actions {
         display: grid;
         gap: 0.5rem;
-        align-self: end;
+        align-self: center;
         justify-items: stretch;
-        padding-block-end: 0.25rem;
+        padding-block: 1.25rem 0.25rem;
 
         button {
             display: flex;
@@ -90,6 +100,7 @@ const StyledTwoColumnSelect = styled.div`
         align-items: center;
         justify-content: center;
         block-size: 100%;
+        padding: 0.25rem;
 
 
         svg {

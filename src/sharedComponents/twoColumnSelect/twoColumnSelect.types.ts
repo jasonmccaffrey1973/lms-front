@@ -17,3 +17,8 @@ export type TwoColumnSelectProps = {
   removeDisabled?: boolean
   className?: string
 }
+
+export type TwoColumnSelectBehaviorProps = Pick<
+  TwoColumnSelectProps,
+  "onAdd" | "onRemove" | "isDisabled" | "addDisabled" | "removeDisabled"
+>

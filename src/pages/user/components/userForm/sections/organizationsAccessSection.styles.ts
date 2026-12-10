@@ -76,6 +76,35 @@ const StyledOrganizationsAccess = styled.div`
         margin: 0;
         font-variant-numeric: tabular-nums;
     }
+
+    .select-container > div > input[role="combobox"] {
+        padding: 0.5rem;
+        padding-inline-end: 1.75rem;
+        font-size: 1rem;
+        line-height: var(--line-block-size-normal);
+        background-color: var(--user-form-field-bg);
+        color: inherit;
+    }
+
+    .select-container  ul[role="listbox"] {
+        border: 1px solid var(--clr-primary);
+        border-block-start: 1px solid var(--user-form-field-bg);
+        margin-block-start: -1px;
+        max-block-size: calc(7.75rem) !important;
+        li {
+
+            &:hover, &:focus-visible, &.is-active {
+                color: var(--editor-text);
+            }
+        }
+    }
+
+    .select-container > div > input[role="combobox"]:disabled {
+        background-color: var(--user-form-field-bg);
+        color: inherit;
+        opacity: 1;
+        -webkit-text-fill-color: currentColor;
+    }
 `
 
 export { StyledOrganizationsAccess }

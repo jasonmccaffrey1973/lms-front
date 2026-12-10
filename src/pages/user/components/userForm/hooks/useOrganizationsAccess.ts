@@ -103,7 +103,9 @@ const useOrganizationsAccess = ({
         })
       }
     } catch (assignError) {
-      setError(assignError instanceof Error ? assignError.message : "Unable to assign roles.")
+      const message = assignError instanceof Error ? assignError.message : "Unable to assign roles."
+      setError(message)
+      throw assignError
     } finally {
       setIsSaving(false)
     }
@@ -123,7 +125,9 @@ const useOrganizationsAccess = ({
         }
       }
     } catch (revokeError) {
-      setError(revokeError instanceof Error ? revokeError.message : "Unable to remove roles.")
+      const message = revokeError instanceof Error ? revokeError.message : "Unable to remove roles."
+      setError(message)
+      throw revokeError
     } finally {
       setIsSaving(false)
     }

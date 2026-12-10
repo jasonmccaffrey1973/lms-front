@@ -1,69 +1,9 @@
-import { useState } from "react"
 import Button from "../Button/Button"
 import SVGIcon from "../SVG/SVGIcon"
+import TwoColumnSelectListPanel from "./TwoColumnSelectListPanel"
 import { StyledTwoColumnSelect } from "./twoColumnSelect.styles"
-import type { TwoColumnSelectOption, TwoColumnSelectProps } from "./twoColumnSelect.types"
-
-type ListPanelProps = {
-  idPrefix: string
-  label: string
-  countLabel: string
-  options: TwoColumnSelectOption[]
-  emptyMessage: string
-  selected: Set<string>
-  onToggle: (value: string) => void
-  isDisabled: boolean
-}
-
-const ListPanel = ({ idPrefix, label, countLabel, options, emptyMessage, selected, onToggle, isDisabled }: ListPanelProps) => {
-  const listId = `${idPrefix}-list`
-
-  return (
-    <div className="two-column-select__panel">
-      <div className="two-column-select__panel-header">
-        <h3 className="two-column-select__panel-title">{label}</h3>
-        <span className="two-column-select__panel-count">{countLabel}</span>
-      </div>
-      {options.length > 0 ? (
-        <ul
-          id={listId}
-          className="two-column-select__list"
-          role="listbox"
-          aria-multiselectable="true"
-          aria-label={label}
-        >
-          {options.map((option) => {
-            const isSelected = selected.has(option.value)
-            return (
-              <li
-                key={option.value}
-                role="option"
-                aria-selected={isSelected}
-                aria-disabled={isDisabled}
-                className={`two-column-select__option${isSelected ? " is-selected" : ""}`}
-                tabIndex={isDisabled ? -1 : 0}
-                onClick={() => {
-                  if (!isDisabled) onToggle(option.value)
-                }}
-                onKeyDown={(event) => {
-                  if (isDisabled) return
-                  if (event.key === " " || event.key === "Enter") {
-                    event.preventDefault()
-                    onToggle(option.value)
-                  }
-                }}
-              >
-                {option.label}
-              </li>
-            )
-          })}
-        </ul>
-      ) : (
-        <p className="two-column-select__empty">{emptyMessage}</p>
-      )}
-    </div>
-  )
-}
+import type { TwoColumnSelectProps } from "./twoColumnSelect.types"
+import useTwoColumnSelect from "./useTwoColumnSelect"
 
 const TwoColumnSelect = ({
   availableOptions,
@@ -79,38 +19,22 @@ const TwoColumnSelect = ({
   removeDisabled = false,
   className,
 }: TwoColumnSelectProps) => {
-  const [selectedAvailable, setSelectedAvailable] = useState<Set<string>>(new Set())
-  const [selectedAssigned, setSelectedAssigned] = useState<Set<string>>(new Set())
 
-  const toggle = (setter: React.Dispatch<React.SetStateAction<Set<string>>>) => (value: string) => {
-    setter((previous) => {
-      const next = new Set(previous)
-      if (next.has(value)) next.delete(value)
-      else next.add(value)
-      return next
-    })
-  }
-
-  const canAdd = !isDisabled && !addDisabled && selectedAvailable.size > 0 && Boolean(onAdd)
-  const canRemove = !isDisabled && !removeDisabled && selectedAssigned.size > 0 && Boolean(onRemove)
-
-  const handleAdd = async () => {
-    if (!canAdd || !onAdd) return
-    const values = [...selectedAvailable]
-    await onAdd(values)
-    setSelectedAvailable(new Set())
-  }
-
-  const handleRemove = async () => {
-    if (!canRemove || !onRemove) return
-    const values = [...selectedAssigned]
-    await onRemove(values)
-    setSelectedAssigned(new Set())
-  }
+  const {
+    selectedAvailable,
+    selectedAssigned,
+    toggle,
+    canAdd,
+    canRemove,
+    handleAdd,
+    handleRemove,
+    setSelectedAvailable,
+    setSelectedAssigned,
+  } = useTwoColumnSelect({onAdd, onRemove, isDisabled, addDisabled, removeDisabled})
 
   return (
     <StyledTwoColumnSelect className={["two-column-select", className].filter(Boolean).join(" ")}>
-      <ListPanel
+      <TwoColumnSelectListPanel
         idPrefix="two-column-select-available"
         label={availableLabel}
         countLabel={`${availableOptions.length} available`}
@@ -146,7 +70,7 @@ const TwoColumnSelect = ({
         </Button>
       </div>
 
-      <ListPanel
+      <TwoColumnSelectListPanel
         idPrefix="two-column-select-assigned"
         label={assignedLabel}
         countLabel={`${assignedOptions.length} assigned`}
