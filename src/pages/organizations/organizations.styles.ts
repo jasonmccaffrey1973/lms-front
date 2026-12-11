@@ -11,6 +11,19 @@ const StyledOrganizationsWrapper = styled.div`
     block-size: 100%;
     inline-size: 100%;
 
+    .select-container  ul[role="listbox"] {
+        border: 1px solid var(--clr-primary);
+        border-block-start: 1px solid var(--user-form-field-bg);
+        margin-block-start: -1px;
+        max-block-size: calc(7.75rem) !important;
+        li {
+
+            &:hover, &:focus-visible, &.is-active {
+                color: var(--editor-text);
+            }
+        }
+    }
+
     .organizations-header {
         --_grid-column-width: 19rem;
         grid-area: org-header;
@@ -39,14 +52,15 @@ const StyledOrganizationsWrapper = styled.div`
                 font-size: 1.25rem;
             }
 
-            .global-org-badge {
+            .org-badge {
                 font-size: 0.72rem;
                 font-weight: 600;
                 text-transform: uppercase;
-                padding: 0.15rem 0.5rem;
+                padding-block: 0.33rem;
+                padding-inline: 1rem;
                 border-radius: 999px;
-                background: hsl(from var(--clr-primary) h s l / 0.15);
-                color: var(--clr-primary);
+                background: hsl(from var(--clr-danger) h s l / 0.20);
+                color: var(--clr-danger);
             }
         }
 
@@ -86,6 +100,29 @@ const StyledOrganizationsWrapper = styled.div`
                 block-size: 1.25rem;
                 aspect-ratio: 1 / 1;
             }
+        }
+    }
+
+    .organizations-roles-header {
+        display:grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas: "org-roles-title org-roles-add-button" "org-roles-help org-roles-add-button";
+        align-items: center;
+        padding-block-end: 0.5rem;
+        margin-block-end: 0.5rem;
+        border-block-end: 1px solid var(--app-border);
+
+        .organizations-section-title {
+            grid-area: org-roles-title;
+            inline-size: fit-content;
+        }
+
+        .organizations-roles-add-button {
+            grid-area: org-roles-add-button;
+        }
+
+        .organizations-roles-help {
+            grid-area: org-roles-help;
         }
     }
 

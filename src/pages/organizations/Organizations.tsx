@@ -61,7 +61,7 @@ const Organizations = () => {
           <div className="organizations-header-left">
             <h1 className="organizations-header-title">{headerTitle}</h1>
             <Render if={isGlobalOrganization && !isCreateMode}>
-              <span className="global-org-badge">Global</span>
+              <span className="org-badge">{selectedOrganization?.name} Access</span>
             </Render>
           </div>
 
@@ -181,12 +181,18 @@ const Organizations = () => {
 
                 <Render if={activeTab === ORGANIZATION_TAB_KEYS.ROLES}>
                   <div className="organizations-section-card">
-                    <h2>Available Roles</h2>
-                    <p className="section-help">
-                      {isGlobalOrganization
-                        ? "The Global organization can enable system-wide and organization roles."
-                        : "Choose which roles can be assigned to users in this organization. System roles are reserved for the Global organization."}
-                    </p>
+                    <div className="organizations-roles-header">
+                      <h2 className="organizations-section-title">Available Roles</h2>
+                      <Button type="button" color="primary" onClick={() => alert("New Role")} className="organizations-roles-add-button"> 
+                        <span className="svg-wrapper"><SVGIcon icon="plus" /></span>
+                        Add Role
+                      </Button>
+                      <p className="organizations-roles-help section-help">
+                        {isGlobalOrganization
+                          ? "The Global organization can enable system-wide and organization roles."
+                          : "Choose which roles can be assigned to users in this organization. System roles are reserved for the Global organization."}
+                      </p>
+                    </div>
                     <TwoColumnSelect
                       availableLabel="All Eligible Roles"
                       assignedLabel="Enabled for Organization"
