@@ -7,7 +7,7 @@ inline-size: fit-content;
 display: flex;
 align-items: center;
 padding-block: 0.125rem;
-padding-inline: 1rem 2rem;
+padding-inline: 1rem;
 border-radius: 25rem;
 gap: 0.125rem;
 
@@ -41,7 +41,6 @@ svg {
     }
 
     ul[role="listbox"] {
-        border: 1px solid var(--clr-primary);
         border-block-start: 1px solid var(--user-form-field-bg);
         margin-block-start: -1px;
         li {
@@ -51,10 +50,6 @@ svg {
             }
         }
     }
-
-    &:focus-within > div {
-        border: 1px solid var(--clr-primary);
-    }
 }
 
 input[type="search"] {
@@ -63,14 +58,9 @@ input[type="search"] {
     font-size: 0.83333rem;
     color: inherit;
     inline-size: 10.5rem;
-    padding: 0.25rem 1rem;
+    padding: 0.25rem;
     background: transparent;
 }
-
-
-
-
-
 
 `;
 

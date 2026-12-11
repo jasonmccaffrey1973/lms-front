@@ -44,53 +44,61 @@ const Roles = () => {
       </div>
 
       <div className="roles-content">
-        {isLoading && !selectedScope ? (
+        <Render if={isLoading && !selectedScope}>
           <p className="roles-status" role="status">Loading roles...</p>
-        ) : null}
-        {error ? <p role="alert" className="roles-error">{error.message}</p> : null}
+        </Render>
 
-        {!isLoading && !error && !selectedScope ? (
+        <Render if={!!error}>
+          <p role="alert" className="roles-error">{error?.message}</p>
+        </Render>
+
+        <Render if={!isLoading && !error && !selectedScope}>
           <p className="roles-status">You are not a member of any organization.</p>
-        ) : null}
+        </Render>
 
-        {selectedScope ? (
+        <Render if={Boolean(selectedScope && !isLoading && !error && selectedScope)}>
           <div className="roles-body">
             <div className="roles-panel">
               <div className="roles-section-card">
                 <div className="roles-section-header">
-                  <h2>{selectedScope.isGlobal ? "Global Roles" : `${selectedScope.label} Roles`}</h2>
+                  <h2>{selectedScope?.isGlobal ? "Global Roles" : `${selectedScope?.label} Roles`}</h2>
                   <span className="roles-count">
                     {rolesForScope.length} role{rolesForScope.length === 1 ? "" : "s"}
                   </span>
                 </div>
                 <p className="section-help">
-                  {selectedScope.isGlobal
-                    ? "Global roles apply across every organization."
-                    : `Roles scoped to ${selectedScope.label}.`}
+                  <Render if={!!selectedScope?.isGlobal}>
+                    Global roles apply across every organization.
+                  </Render>
+                  <Render if={!selectedScope?.isGlobal}>
+                    Roles scoped to {selectedScope?.label}.
+                  </Render>
                 </p>
-
                 {rolesForScope.length > 0 ? (
                   <ul className="roles-list">
                     {rolesForScope.map((role) => (
                       <li key={role.id} className="roles-list-item">
                         <div className="roles-list-main">
                           <span className="roles-list-label">{role.label}</span>
-                          {role.role_type ? (
+                          <Render if={!!role.role_type}>
                             <span className="roles-type-badge">{role.role_type}</span>
-                          ) : null}
+                          </Render>
                           <code className="roles-list-key">{role.key}</code>
                         </div>
-                        {role.description ? (
+                        <Render if={!!role.description}>
                           <p className="roles-list-description">{role.description}</p>
-                        ) : null}
+                        </Render>
                       </li>
                     ))}
                   </ul>
                 ) : (
                   <p className="roles-empty">
-                    {selectedScope.isGlobal
-                      ? "No global roles defined yet."
-                      : "No roles defined for this organization yet."}
+                    <Render if={!!selectedScope?.isGlobal}>
+                      No global roles defined yet.
+                    </Render>
+                    <Render if={!selectedScope?.isGlobal}>
+                      No roles defined for this organization yet.
+                    </Render>
                   </p>
                 )}
               </div>
@@ -99,13 +107,13 @@ const Roles = () => {
               <div className="roles-sidebar">
                 <RoleScopeSidebar
                   scopes={scopeOptions}
-                  activeScopeId={selectedScope.id}
+                  activeScopeId={selectedScope?.id}
                   onSelectScope={selectScope}
                 />
               </div>
             </Render>
           </div>
-        ) : null}
+        </Render>
       </div>
     </StyledRolesWrapper>
   )
